@@ -370,7 +370,7 @@ svg[hidden]{display:none}
       <button type="button" data-len="normal">보통</button>
       <button type="button" data-len="long">길게</button>
     </div>
-    <p class="ver">앱 버전 v61</p>
+    <p class="ver">앱 버전 v62</p>
   </div></details>
 </main>
 
@@ -445,7 +445,7 @@ svg[hidden]{display:none}
 <video id="pipVid" muted playsinline aria-hidden="true"></video>
 <div id="zoom" class="zoom" hidden><img id="zoomImg" alt=""></div>
 
-<script src="images.js?v=34"></script>
+<script src="images.js?v=35"></script>
 <script>
 (function(){
 'use strict';
@@ -657,8 +657,8 @@ const ROUTINES=[
  {n:'한다리 카프 레이즈',d:'3세트 × 8~12회',rp:'8~12회',per:'한 다리씩',est:50},
  {n:'덤벨 오버헤드프레스',d:'3세트 × 5회 · 리버스 런지와 이어서',rp:'5회',est:30},
  {n:'리버스 런지',d:'3세트 × 8~10회',rp:'8~10회',est:50},
- {n:'덤벨 사이드 레터럴',d:'2세트 × 12~15회 · 덤벨 오버헤드 트라이셉스 익스텐션과 이어서',rp:'12~15회',est:45},
- {n:'덤벨 오버헤드 트라이셉스 익스텐션',d:'2세트 × 12~15회',rp:'12~15회',est:45},
+ {n:'덤벨 사이드 레터럴',d:'2세트 × 12~15회 · 덤벨 리어 델트 플라이와 이어서',rp:'12~15회',est:45},
+ {n:'덤벨 리어 델트 플라이',d:'2세트 × 12~15회 · 가볍게, 어깨 뒤쪽 자극',rp:'12~15회',est:45},
  {n:'랫풀다운 (와이드 그립)',d:'3세트 × 5~6회 · 케이블 크런치와 이어서',rp:'5~6회',est:35},
  {n:'케이블 크런치',d:'3세트 × 12~15회',rp:'12~15회',est:45},
  {n:'케이블 스탠딩 레그 컬',d:'3세트 × 좌우 10~12회 · 힙 어브덕션과 이어서',rp:'10~12회',per:'좌우 각각',est:60},
@@ -705,7 +705,7 @@ const GROUPS=[
  {tab:'strength',name:'맨몸 전신',ids:['bodyA','bodyB']}
 ];
 const byId={};ROUTINES.forEach(r=>byId[r.id]=r);
-const IMG_VERSION='34';
+const IMG_VERSION='35';
 const IMGS=(window.STRETCH_IMAGES_VERSION===IMG_VERSION&&window.STRETCH_IMAGES)||{};
 const imgOk=rt=>!!(IMGS[rt.id]&&IMGS[rt.id].length===rt.steps.length);
 const ALT_IMGS=(window.STRETCH_IMAGES_VERSION===IMG_VERSION&&window.STRETCH_ALT_IMAGES)||{};
@@ -789,7 +789,6 @@ const ALTS={
  '슈퍼맨':[['버드독','10~12회',1,45,'']],
  '데드버그':[['버드독','10~12회',1,45,''],['행잉 레그 레이즈','10~15회',0,45,'']],
  '덤벨 리어 델트 플라이':[['케이블 원암 리버스 플라이','12~15회',1,55,'']],
- '덤벨 오버헤드 트라이셉스 익스텐션':[['덤벨 킥백','12~15회',1,45,'']],
  '랫풀다운':[['풀업','5~8회',0,40,'어시스트 사용 가능'],['케이블 원암 랫풀다운','8~10회',1,55,'']],
  '랫풀다운 (와이드 그립)':[['와이드 그립 풀업','5~8회',0,40,'어시스트 사용 가능'],['케이블 원암 랫풀다운','8~10회',1,55,'']],
  '랫풀다운 (클로즈 그립)':[['친업','5~8회',0,40,'어시스트 사용 가능'],['케이블 원암 랫풀다운','8~10회',1,55,'']],
