@@ -242,8 +242,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--contract);outli
 .dots[hidden]{display:none}
 .dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--contract)}
-.lg-p{margin:6px 2px 0;font-size:13.5px;font-weight:600;color:var(--ink);text-align:left}
-.lg-p[hidden]{display:none}
+.lg-p{margin:6px 2px 0;font-size:13.5px;font-weight:600;color:var(--ink);text-align:left;display:flex;align-items:center;gap:8px}
+.lg-pt{flex:1;min-width:0}
+.lg-pt[hidden]{display:none}
+.lg-bar{margin-left:auto;display:flex;align-items:baseline;gap:3px;flex:none;font-size:12px;font-weight:500;color:var(--muted);background:var(--paper);border-radius:8px;padding:3px 8px}
+.lg-bar input{width:38px;border:0;background:transparent;text-align:right;font:700 14px/1 var(--num);color:var(--ink);padding:0}
 .set-done{display:block;width:100%;max-width:340px;margin:12px auto 0;background:var(--k);color:var(--paper);border:0;border-radius:14px;padding:16px;font-weight:700;font-size:18px;cursor:pointer}
 .set-done[hidden]{display:none}
 .defer{display:block;margin:10px auto 0;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:9px 16px;font:600 13.5px/1.3 var(--ui);cursor:pointer}
@@ -354,7 +357,7 @@ svg[hidden]{display:none}
     <label class="toggle" id="voiceWrap"><input type="checkbox" id="setVoice">음성 안내</label>
     <label class="toggle"><input type="checkbox" id="setKeep">화면 꺼도 계속 · 실험 기능 (켜면 다른 음악이 멈춰요)</label>
     <div class="plate-set" data-for="strength" role="group" aria-label="바벨 원판 계산">
-      <label><span>빈 바</span><input id="setBar" type="text" inputmode="decimal" aria-label="빈 바 무게(kg)"><em>kg</em></label>
+      <label><span>기본 빈 바</span><input id="setBar" type="text" inputmode="decimal" aria-label="빈 바 무게(kg)"><em>kg</em></label>
       <label><span>원판</span><input id="setPlates" type="text" aria-label="사용하는 원판 무게(kg), 쉼표로 구분"><em>kg</em></label>
     </div>
     <div class="prep-choice" data-for="strength" role="group" aria-label="운동 기록"><span>운동 기록</span><button type="button" id="logReset">모두 지우기</button></div>
@@ -370,7 +373,7 @@ svg[hidden]{display:none}
       <button type="button" data-len="normal">보통</button>
       <button type="button" data-len="long">길게</button>
     </div>
-    <p class="ver">앱 버전 v62</p>
+    <p class="ver">앱 버전 v63</p>
   </div></details>
 </main>
 
@@ -731,7 +734,7 @@ const store={
   get(k,d){try{const v=localStorage.getItem('stretch-timer:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
   set(k,v){try{localStorage.setItem('stretch-timer:'+k,JSON.stringify(v));}catch(e){}}
 };
-const settings=Object.assign({sound:true,voice:true,prep:7,vol:'high',len:'normal',keep:false,bar:20,plates:[25,20,15,10,5,2.5,1.25]},store.get('settings',{}));
+const settings=Object.assign({sound:true,voice:true,prep:7,vol:'high',len:'normal',keep:false,bar:20,bars:{},plates:[25,20,15,10,5,2.5,1.25]},store.get('settings',{}));
 /* 다른 음악을 멈추게 하던 '화면 꺼도 계속'은 기본 끔. 이전 버전에서 저장된 켜짐 값도 한 번 끈다 */
 if(settings.keepV!==2){settings.keep=false;settings.keepV=2;store.set('settings',settings);}
 if([5,7,10].indexOf(settings.prep)<0)settings.prep=7;
@@ -1065,8 +1068,9 @@ function warmDefault(st,seg,sid){
 }
 /* 바벨 원판 계산: 총 무게 - 빈 바 를 반으로 나눠 한쪽에 끼울 원판을 큰 것부터 채움 */
 const BARBELL=/^(백스쿼트|벤치프레스|데드리프트|루마니안 데드리프트|힙 쓰러스트|프론트 스쿼트|스모 데드리프트|랙 풀|클로즈그립 벤치프레스|글루트 브릿지 \(바벨\)|바벨 .+)$/;
-function plateText(w){
-  const bar=settings.bar;
+const barOf=n=>{const v=settings.bars&&settings.bars[n];return v>0?v:settings.bar;};
+function plateText(w,bar){
+  if(bar==null)bar=settings.bar;
   if(!(w>0)||!(bar>0))return '';
   if(w<bar-1e-6)return '빈 바('+fmtW(bar)+'kg)보다 가벼워요';
   if(w<=bar+1e-6)return '빈 바만';
@@ -1102,10 +1106,19 @@ function logRow(st,i,seg,label){
   row.querySelectorAll('input').forEach(x=>x.addEventListener('focus',()=>{try{x.select();}catch(e){}}));
   if(BARBELL.test(st.n)){
     const pl=document.createElement('div');pl.className='lg-p';
-    const wi=row.querySelector('.lg-w'),upd=()=>{const t=plateText(parseFloat(String(wi.value).replace(',','.'))||0);pl.textContent=t;pl.hidden=!t;};
+    pl.innerHTML='<span class="lg-pt"></span><label class="lg-bar">빈 바<input type="text" inputmode="decimal" aria-label="빈 바 무게(kg)">kg</label>';
+    const wi=row.querySelector('.lg-w'),bi=pl.querySelector('input'),pt=pl.querySelector('.lg-pt');
+    bi.value=fmtW(barOf(st.n));
+    const upd=()=>{const t=plateText(parseFloat(String(wi.value).replace(',','.'))||0,barOf(st.n));pt.textContent=t;pt.hidden=!t;};
     row.querySelector('.lg-ctls').after(pl);
     wi.addEventListener('input',upd);
     row.querySelectorAll('.lg-c[data-k="w"] button').forEach(b=>b.addEventListener('click',upd));
+    bi.addEventListener('focus',()=>{try{bi.select();}catch(e){}});
+    bi.addEventListener('input',()=>{
+      const v=parseFloat(String(bi.value).replace(',','.'));
+      if(v>0&&v<=60){settings.bars[st.n]=Math.round(v*100)/100;saveSettings();upd();}
+    });
+    bi.addEventListener('change',()=>{bi.value=fmtW(barOf(st.n));upd();});
     upd();
   }
   return row;
