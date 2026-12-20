@@ -373,7 +373,7 @@ svg[hidden]{display:none}
       <button type="button" data-len="normal">보통</button>
       <button type="button" data-len="long">길게</button>
     </div>
-    <p class="ver">앱 버전 v63</p>
+    <p class="ver">앱 버전 v64</p>
   </div></details>
 </main>
 
@@ -1068,10 +1068,10 @@ function warmDefault(st,seg,sid){
 }
 /* 바벨 원판 계산: 총 무게 - 빈 바 를 반으로 나눠 한쪽에 끼울 원판을 큰 것부터 채움 */
 const BARBELL=/^(백스쿼트|벤치프레스|데드리프트|루마니안 데드리프트|힙 쓰러스트|프론트 스쿼트|스모 데드리프트|랙 풀|클로즈그립 벤치프레스|글루트 브릿지 \(바벨\)|바벨 .+)$/;
-const barOf=n=>{const v=settings.bars&&settings.bars[n];return v>0?v:settings.bar;};
+const barOf=n=>{const v=settings.bars&&settings.bars[n];return(typeof v==='number'&&v>=0)?v:settings.bar;};
 function plateText(w,bar){
   if(bar==null)bar=settings.bar;
-  if(!(w>0)||!(bar>0))return '';
+  if(!(w>0)||!(bar>=0))return '';
   if(w<bar-1e-6)return '빈 바('+fmtW(bar)+'kg)보다 가벼워요';
   if(w<=bar+1e-6)return '빈 바만';
   const plates=settings.plates.slice().sort((a,b)=>b-a);
@@ -1116,7 +1116,7 @@ function logRow(st,i,seg,label){
     bi.addEventListener('focus',()=>{try{bi.select();}catch(e){}});
     bi.addEventListener('input',()=>{
       const v=parseFloat(String(bi.value).replace(',','.'));
-      if(v>0&&v<=60){settings.bars[st.n]=Math.round(v*100)/100;saveSettings();upd();}
+      if(v>=0&&v<=60){settings.bars[st.n]=Math.round(v*100)/100;saveSettings();upd();}
     });
     bi.addEventListener('change',()=>{bi.value=fmtW(barOf(st.n));upd();});
     upd();
@@ -2228,7 +2228,7 @@ const sBar=$('#setBar'),sPlates=$('#setPlates');
 sBar.value=fmtW(settings.bar);sPlates.value=settings.plates.map(fmtW).join(', ');
 sBar.addEventListener('change',()=>{
   const v=parseFloat(String(sBar.value).replace(',','.'));
-  settings.bar=(v>=5&&v<=50)?Math.round(v*100)/100:20;sBar.value=fmtW(settings.bar);saveSettings();
+  settings.bar=(v>=0&&v<=50)?Math.round(v*100)/100:20;sBar.value=fmtW(settings.bar);saveSettings();
 });
 sPlates.addEventListener('change',()=>{
   const a=String(sPlates.value).split(/[,\s]+/).map(x=>parseFloat(x)).filter(x=>x>0&&x<=50);
