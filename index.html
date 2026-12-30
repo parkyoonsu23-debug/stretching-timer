@@ -158,7 +158,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--contract);outli
 .off-tag{font-size:12px;font-weight:600;color:var(--muted);text-align:center}
 
 /* 타이머 */
-#timer{--k:var(--prep);--k-soft:var(--prep-soft);--wd:100;display:flex;flex-direction:column;gap:0;min-height:100%;padding-top:10px;padding-bottom:14px}
+/* 화면 높이에 맞추기: 아래 조작 버튼은 늘 화면 안에 두고, 남는 높이만큼 그림(.t-figs)이 커지거나 줄어든다.
+   body에는 min-height만 있어 %로는 높이가 잡히지 않으므로, 화면 높이에서 노치·홈 막대 여백을 뺀 값을 직접 쓴다 */
+#timer{--k:var(--prep);--k-soft:var(--prep-soft);--wd:100;--fig-min:104px;--fig-max:340px;display:flex;flex-direction:column;gap:0;padding-top:10px;padding-bottom:14px;
+  min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 #timer[data-kind="move"]{--k:var(--move);--k-soft:var(--move-soft);--wd:104}
 #timer[data-kind="stretch"],#timer[data-kind="breath"]{--k:var(--stretch);--k-soft:var(--stretch-soft);--wd:132}
 #timer[data-kind="contract"]{--k:var(--contract);--k-soft:var(--contract-soft);--wd:56}
@@ -225,7 +228,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--contract);outli
 .sl li.cur .tg{color:var(--k)}
 .t-progress{height:4px;background:var(--line);border-radius:2px;margin:10px 0 0;overflow:hidden}
 .t-progress i{display:block;height:100%;background:var(--ink);transform-origin:left center;transform:scaleX(0)}
-.t-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 0;min-height:0}
+.t-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px 0 6px;min-height:0}
 .tags{display:flex;gap:6px;min-height:26px;justify-content:center}
 .tag{font-size:13px;font-weight:600;padding:3px 11px;border-radius:999px;background:var(--k-soft);color:var(--k);line-height:1.5}
 .tag:empty{display:none}
@@ -244,6 +247,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--contract);outli
 .cue{min-height:24px;margin:6px 0 0;font-size:15px;font-weight:600;color:var(--k)}
 .dots{display:flex;gap:8px;margin-top:8px}
 .dots[hidden]{display:none}
+.dots.off{visibility:hidden}
 .dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--contract)}
 .lg-p{margin:6px 2px 0;font-size:13.5px;font-weight:600;color:var(--ink);text-align:left;display:flex;align-items:center;gap:8px}
@@ -259,7 +263,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--contract);outli
 .toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--paper);border-radius:999px;padding:10px 18px;font:600 14px/1.3 var(--ui);box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap}
 .toast[hidden]{display:none}
 svg[hidden]{display:none}
-#timer.strength .t-figure{height:clamp(110px,21vh,210px);margin-top:6px}
+#timer.strength{--fig-min:84px;--fig-max:clamp(110px,21vh,210px)}
+#timer.strength.pair{--fig-max:clamp(96px,17vh,170px)}
+#timer.logset{--fig-min:56px}
 #timer.strength .ring{--rs:min(40vw,18vh,190px);margin:8px 0 2px}
 #timer.strength .set-done{margin-top:8px;padding:14px}
 #timer.strength .cue{margin-top:4px;min-height:22px}
@@ -287,7 +293,9 @@ svg[hidden]{display:none}
 .done-actions button{flex:1}
 
 /* 동작 그림 */
-.t-figure{width:100%;max-width:520px;height:clamp(140px,29vh,300px);margin:10px auto 2px;background:#FBFBFA;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:6px;cursor:zoom-in}
+.t-figs{flex:1 1 0;min-height:var(--fig-min);max-height:var(--fig-max);display:flex;gap:8px;width:100%;max-width:520px;margin:6px auto}
+.t-figs[hidden]{display:none}
+.t-figure{position:relative;flex:1 1 0;min-width:0;background:#FBFBFA;border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:0;cursor:zoom-in}
 .t-figure[hidden]{display:none}
 .lg{width:100%;max-width:380px;margin:6px auto 0;display:grid;gap:8px}
 .lg[hidden]{display:none}
@@ -316,23 +324,27 @@ svg[hidden]{display:none}
 .rt-last{margin-top:6px;font-size:12px;color:var(--muted)}
 .rt-last b{color:var(--rail);font-weight:700;margin-right:4px}
 .rt.next{box-shadow:0 0 0 2px var(--rail) inset}
-.t-figs{display:flex;gap:8px;width:100%;max-width:520px;margin:0 auto}
-.t-figs .t-figure{flex:1 1 0;min-width:0;max-width:none;margin:10px 0 2px}
 .pair-list{list-style:none;margin:6px auto 0;padding:0;width:100%;max-width:360px;display:grid;gap:6px}
 .pair-list[hidden],#tName[hidden],#tDetail[hidden]{display:none}
 .pair-list li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:baseline;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
 .pair-list b{color:var(--k);font-size:14px}
 .pair-list .pn{font-weight:700;font-size:15px}
 .pair-list .pr{color:var(--muted);font-size:13px;white-space:nowrap}
-#timer.pair .t-figure{height:clamp(96px,17vh,170px)}
 #timer.pair.strength .ring{--rs:min(38vw,17vh,165px)}
+/* 낮은 화면에서는 스트레칭·휴식 화면의 조작 버튼도 한 줄로 작게 두어 그림 자리를 남긴다 */
+@media (max-height:780px){
+  #timer:not(.logset) .t-controls{gap:8px}
+  #timer:not(.logset) .ctl{flex-direction:row;gap:4px;min-width:0;height:48px;padding:0 14px 0 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+  #timer:not(.logset) .ctl .ci,#timer:not(.logset) .ctl.play .ci{width:32px;height:32px;border:0;background:transparent;color:var(--ink)}
+  #timer:not(.logset) .cl{font-size:13px}
+}
 @media (max-height:760px){
-  #timer.logset .t-figure{height:18vh}
-  #timer.logset.pair .t-figure{height:15vh}
+  #timer.logset{--fig-max:18vh}
+  #timer.logset.pair{--fig-max:15vh}
 }
 @media (max-height:700px){
-  #timer.logset .t-figure{height:max(72px,16vh)}
-  #timer.logset.pair .t-figure{height:max(72px,12vh)}
+  #timer.logset{--fig-max:max(72px,16vh)}
+  #timer.logset.pair{--fig-max:max(72px,12vh)}
   #timer.logset{padding-top:6px;padding-bottom:8px}
   #timer.logset .t-main{padding:2px 0 4px}
   #timer.logset .lg{gap:6px}
@@ -340,7 +352,7 @@ svg[hidden]{display:none}
   #timer.logset .set-done{padding:12px}
   #timer.logset .next{margin-bottom:8px}
 }
-.t-figure img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.t-figure img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain}
 .thumb{width:64px;height:48px;object-fit:contain;background:#FBFBFA;border:1px solid var(--line);border-radius:8px;padding:2px}
 .zoom{position:fixed;inset:0;z-index:20;background:rgba(10,14,13,.88);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px));cursor:zoom-out}
 .zoom[hidden]{display:none}
@@ -400,7 +412,7 @@ svg[hidden]{display:none}
       <button type="button" data-len="normal">보통</button>
       <button type="button" data-len="long">길게</button>
     </div>
-    <p class="ver">앱 버전 v65</p>
+    <p class="ver">앱 버전 v66</p>
   </div></details>
 </main>
 
@@ -425,7 +437,7 @@ svg[hidden]{display:none}
   </div>
   <div class="t-progress"><i id="tBar"></i></div>
   <div class="t-main">
-    <div class="t-figs"><button type="button" class="t-figure" id="tFigure" aria-label="그림 크게 보기" hidden><img id="tImg" alt=""></button><button type="button" class="t-figure" id="tFigure2" aria-label="그림 크게 보기" hidden><img id="tImg2" alt=""></button></div>
+    <div class="t-figs" id="tFigs"><button type="button" class="t-figure" id="tFigure" aria-label="그림 크게 보기" hidden><img id="tImg" alt=""></button><button type="button" class="t-figure" id="tFigure2" aria-label="그림 크게 보기" hidden><img id="tImg2" alt=""></button></div>
     <div class="tags" aria-live="polite"><span id="tSide" class="tag"></span><span id="tState" class="tag"></span></div>
     <h2 id="tName" aria-live="polite"></h2>
     <p id="tDetail"></p>
@@ -476,7 +488,7 @@ svg[hidden]{display:none}
 <video id="pipVid" muted playsinline aria-hidden="true"></video>
 <div id="zoom" class="zoom" hidden><img id="zoomImg" alt=""></div>
 
-<script src="images.js?v=35"></script>
+<script src="images.js?v=36"></script>
 <script>
 (function(){
 'use strict';
@@ -736,7 +748,7 @@ const GROUPS=[
  {tab:'strength',name:'맨몸 전신',ids:['bodyA','bodyB']}
 ];
 const byId={};ROUTINES.forEach(r=>byId[r.id]=r);
-const IMG_VERSION='35';
+const IMG_VERSION='36';
 const IMGS=(window.STRETCH_IMAGES_VERSION===IMG_VERSION&&window.STRETCH_IMAGES)||{};
 const imgOk=rt=>!!(IMGS[rt.id]&&IMGS[rt.id].length===rt.steps.length);
 const ALT_IMGS=(window.STRETCH_IMAGES_VERSION===IMG_VERSION&&window.STRETCH_ALT_IMAGES)||{};
@@ -802,11 +814,11 @@ function scaleStep(st,k){
 /* 대체 동작: 기본 동작 이름 → [[이름, 횟수, 좌우(0 없음·1 좌우 각각·2 한 다리씩), 세트당 예상 초, 메모]] */
 const ALTS={
  '벤치프레스':[['덤벨 벤치프레스','6~8회',0,40,'가슴을 늘리며 내리기'],['푸시업 (등에 원판)','10~15회',0,40,'원판은 등 윗부분에']],
- '케이블 로우':[['인클라인 벤치 가슴 지지 로우','8~10회',0,45,'벤치에 가슴을 대고 덤벨로'],['바벨 벤트오버 로우','6~8회',0,45,'허리 중립']],
+ '케이블 로우':[['인클라인 벤치 가슴 지지 로우','8~10회',0,45,'벤치에 가슴을 대고 덤벨로'],['바벨 벤트오버 로우','6~8회',0,45,'허리 중립'],['서포티드 티바로우','6~8회',0,45,'가슴을 패드에 붙인 채 당기기']],
  '덤벨 오버헤드프레스':[['바벨 오버헤드프레스','5회',0,40,'랙은 가슴 높이'],['덤벨 시티드 숄더 프레스','6~8회',0,40,'등받이를 세운 벤치']],
  '인클라인 덤벨 프레스':[['덤벨 플로어 프레스','8~10회',0,40,''],['인클라인 케이블 플라이','10~12회',0,45,'']],
  '덤벨 사이드 레터럴':[['케이블 원암 레터럴 레이즈','12~15회',1,60,'낮은 풀리']],
- '양손 덤벨 로우':[['바벨 벤트오버 로우','6~8회',0,45,'허리 중립'],['인클라인 벤치 가슴 지지 로우','8~10회',0,45,'벤치에 가슴을 대고 덤벨로']],
+ '양손 덤벨 로우':[['바벨 벤트오버 로우','6~8회',0,45,'허리 중립'],['인클라인 벤치 가슴 지지 로우','8~10회',0,45,'벤치에 가슴을 대고 덤벨로'],['서포티드 티바로우','6~8회',0,45,'가슴을 패드에 붙인 채 당기기']],
  '덤벨 해머컬':[['덤벨 얼터네이트 컬','8~12회',0,40,''],['인클라인 덤벨 컬','10~12회',0,40,'벤치를 눕혀서']],
  '케이블 크런치':[['행잉 레그 레이즈','10~15회',0,45,''],['데드버그','10~12회',1,45,'']],
  '페이스풀':[['사이드라이 덤벨 외회전','12~15회',1,50,'가벼운 무게']],
@@ -1052,39 +1064,44 @@ const fmtW=w=>String(Math.round(w*100)/100);
 const setLbl=(sg,sp)=>(sg.warm?'워밍업':'세트')+(sp||' ')+sg.setNo+(sp?' / ':'/')+sg.setTotal;
 function lastSession(name,sid){const a=LOG[name]||[];for(let i=a.length-1;i>=0;i--)if(a[i].t!==sid&&a[i].sets.length)return a[i];return null;}
 function thisSession(name,sid){return(LOG[name]||[]).find(x=>x.t===sid)||null;}
-/* 이번 세트에 미리 채울 값과 안내 문구 */
-function logDefault(st,setNo,setTotal,sid){
-  const [lo,hi]=repRange(st.rp),step=wStep(st.n);
-  const cur=thisSession(lk(st),sid),done=cur&&cur.sets.find(x=>x.n===setNo);
-  const prev=lastSession(lk(st),sid);
+/* 기록에서 n세트 값 찾기: 그 세트가 없으면 바로 앞 세트, 그것도 없으면 첫 세트 */
+const setAt=(a,n)=>a.filter(x=>x.n<=n).pop()||a[0];
+/* 이번 세트에 미리 채울 값과 안내 문구. live={n,w,r}: 아직 저장하지 않은 지금 화면의 입력값 (다음 세트 미리 보기용) */
+function logDefault(st,setNo,setTotal,sid,live){
+  const [lo,hi]=repRange(st.rp),step=wStep(st.n),eps=1e-6;
+  const cur=thisSession(lk(st),sid),prev=lastSession(lk(st),sid);
+  let mine=cur?cur.sets:[];
+  if(live)mine=mine.filter(x=>x.n!==live.n).concat(live.r>0?[live]:[]).sort((x,y)=>x.n-y.n);
+  const done=mine.find(x=>x.n===setNo),last=setAt(mine,setNo-1);   /* last: 오늘 이 세트 바로 앞에 한 세트 */
   if(R&&R.base&&BW[R.base.id]){
-    const c=cur&&cur.sets.length?cur.sets[cur.sets.length-1]:null;
     if(done)return{w:0,r:done.r,hint:'',up:false};
-    if(c)return{w:0,r:c.r,hint:prev?'지난번 '+prev.sets.map(x=>x.r+'회').join(' · '):'',up:false};
+    if(last)return{w:0,r:last.r,hint:prev?'지난번 '+prev.sets.map(x=>x.r+'회').join(' · '):'',up:false};
     if(!prev||!prev.sets.length)return{w:0,r:hi,hint:'처음이에요. 목표 횟수에서 시작하세요',up:false};
     const ok=prev.sets.length>=setTotal&&prev.sets.every(x=>x.r>=hi);
-    const sm=prev.sets[Math.min(setNo,prev.sets.length)-1];
-    return{w:0,r:ok?hi:sm.r,hint:ok?'지난번 전 세트 '+hi+'회 달성 → 템포를 느리게 하거나 한 단계 어려운 동작으로':'지난번 '+prev.sets.map(x=>x.r+'회').join(' · '),up:ok};
+    return{w:0,r:ok?hi:setAt(prev.sets,setNo).r,hint:ok?'지난번 전 세트 '+hi+'회 달성 → 템포를 느리게 하거나 한 단계 어려운 동작으로':'지난번 '+prev.sets.map(x=>x.r+'회').join(' · '),up:ok};
   }
-  let hint='',up=false;
-  if(prev&&prev.sets.length){
-    hint='지난번 '+prev.sets.map(x=>fmtW(x.w)+'×'+x.r).join(' · ');
-  }
-  if(done)return{w:done.w,r:done.r,hint,up};
-  if(cur&&cur.sets.length){const l=cur.sets[cur.sets.length-1];return{w:l.w,r:l.r,hint,up};}
-  if(!prev||!prev.sets.length){
+  const P=prev?prev.sets:[],listOf=a=>a.map(x=>fmtW(x.w)+'×'+x.r).join(' · ');
+  let hint=P.length?'지난번 '+listOf(P):'';
+  if(done)return{w:done.w,r:done.r,hint,up:false};
+  if(!P.length){
+    if(last)return{w:last.w,r:last.r,hint,up:false};
     const ob=st.alt&&R&&R.base?lastSession(R.base.id+'·'+st.orig,sid):null;
-    if(ob)return{w:0,r:hi,hint:st.orig+' 지난번 '+ob.sets.map(x=>fmtW(x.w)+'×'+x.r).join(' · ')+' · 무게는 새로 정하세요',up};
-    return{w:0,r:hi,hint:'처음이에요. 무게를 입력하세요',up};
+    return{w:0,r:hi,hint:ob?st.orig+' 지난번 '+listOf(ob.sets)+' · 무게는 새로 정하세요':'처음이에요. 무게를 입력하세요',up:false};
   }
-  const maxW=Math.max.apply(null,prev.sets.map(x=>x.w));
-  const lowered=prev.sets.some(x=>x.w<maxW-1e-6);
-  if(prev.sets.length>=setTotal&&prev.sets.every(x=>x.r>=hi)&&maxW>0){
-    if(lowered)hint+=' · 무게를 낮춘 세트가 있어 증량은 보류';
-    else return{w:maxW+step,r:lo,hint:'지난번 전 세트 '+hi+'회 달성 → +'+fmtW(step)+'kg 올려보기',up:true};
+  /* 지난번 전 세트가 상단 횟수를 채웠으면 세트마다 한 단계 올린다. 도중에 무게를 낮춘 세트가 있으면 올리지 않는다 */
+  const full=P.length>=setTotal&&P.every(x=>x.r>=hi),drop=P.some((x,i)=>i>0&&x.w<P[i-1].w-eps),up=full&&!drop&&P.every(x=>x.w>0);
+  const plan=n=>{const x=setAt(P,n);return up?{w:x.w+step,r:lo}:x;},p=plan(setNo);
+  if(!last){
+    if(up)hint='지난번 전 세트 '+hi+'회 달성 → '+(P.some(x=>Math.abs(x.w-P[0].w)>eps)?'세트마다 ':'')+'+'+fmtW(step)+'kg 올려보기';
+    else if(full&&drop)hint+=' · 무게를 낮춘 세트가 있어 증량은 보류';
+    return{w:p.w,r:p.r,hint,up};
   }
-  const same=prev.sets[Math.min(setNo,prev.sets.length)-1];
-  return{w:same.w,r:same.r,hint,up};
+  /* 둘째 세트부터: 지난번 세트별 무게의 흐름을 따르되, 오늘 바로 앞 세트의 결과를 반영한다 */
+  const q=plan(last.n),was=setAt(P,last.n),flow=p.w-q.w,diff=last.w-q.w;
+  let w=last.w;                                                                  /* 지난번에 같은 무게로 이어 간 자리: 오늘 무게 그대로 */
+  if(flow>eps){if(!(last.r<lo&&last.r<was.r))w=diff>eps?Math.max(p.w,last.w):p.w+diff;}   /* 올린 자리: 따라 올리되, 오늘 횟수가 모자랐으면 유지 */
+  else if(flow<-eps){if(!(was.r<hi&&last.r>was.r&&diff>-eps))w=Math.min(p.w,last.w);}     /* 낮춘 자리: 따라 낮추되, 오늘 더 잘했으면 유지 */
+  return{w,r:Math.abs(w-last.w)<eps?last.r:p.r,hint,up:false};
 }
 function warmDefault(st,seg,sid){
   const e=thisSession(lk(st),sid),done=e&&e.warm&&e.warm.find(x=>x.n===seg.setNo);
@@ -1096,7 +1113,7 @@ function warmDefault(st,seg,sid){
   const own=BARBELL.test(st.n)?barOf(st.n):0,bar=own<=W?own:0;
   const fit=w=>{w=bar+Math.max(0,Math.round((w-bar)/step))*step;return w>=W?Math.max(bar,W-step):w;};
   /* 지난번 워밍업을 직접 고쳐 썼다면 그 값을 작업 무게 비율에 맞춰 이어 쓴다 */
-  const prev=lastSession(lk(st),sid),pw=prev&&prev.warm&&prev.warm.find(x=>x.n===seg.setNo),Wp=prev?Math.max.apply(null,prev.sets.map(x=>x.w)):0;
+  const prev=lastSession(lk(st),sid),pw=prev&&prev.warm&&prev.warm.find(x=>x.n===seg.setNo),Wp=prev?setAt(prev.sets,1).w:0;
   if(pw&&pw.w>0&&Wp>0)return{w:fit(pw.w*W/Wp),r:pw.r,hint:'지난번 워밍업 기준 · 본 세트 '+fmtW(W)+'kg',up:false};
   const w=fit(W*f);
   return{w,r:rr,hint:'본 세트 '+fmtW(W)+'kg의 약 '+Math.round(w/W*100)+'%',up:false};
@@ -1175,18 +1192,17 @@ function paintLog(seg){
   if(seg.step2!=null){box.appendChild(logRow(st,seg.step,seg,'A'));box.appendChild(logRow(R.rt.steps[seg.step2],seg.step2,seg,'B'));}
   else box.appendChild(logRow(st,seg.step,seg,''));
 }
-/* 세트 완료를 누르면 입력값을 저장 */
+const rowVal=row=>({w:Math.max(0,parseFloat(String(row.querySelector('.lg-w').value).replace(',','.'))||0),r:Math.max(0,parseInt(row.querySelector('.lg-r').value,10)||0)});
+/* 세트 완료를 누르면 입력값을 저장. 이미 저장한 세트를 0회로 고치면 그 기록을 지운다 (잘못 누른 세트 되돌리기) */
 function commitSet(){
   const seg=R.segs[R.idx];if(!seg||seg.type!=='set')return;
-  let any=!logOn(R.base);
+  let any=!logOn(R.base),gone=false;
   document.querySelectorAll('#tLog .lg-row').forEach(row=>{
-    const i=+row.dataset.step,st=R.rt.steps[i];
-    const w=Math.max(0,parseFloat(String(row.querySelector('.lg-w').value).replace(',','.'))||0);
-    const r=Math.max(0,parseInt(row.querySelector('.lg-r').value,10)||0);
+    const i=+row.dataset.step,st=R.rt.steps[i],{w,r}=rowVal(row),key=lk(st);
     delete R.draft[draftKey(seg,i)];
-    if(!r)return;
+    if(!r){if(savedSet(st,seg)){dropSet(key,seg);gone=true;}return;}
     any=true;
-    const a=LOG[lk(st)]||(LOG[lk(st)]=[]);
+    const a=LOG[key]||(LOG[key]=[]);
     let e=a.find(x=>x.t===R.sid);if(!e){e={t:R.sid,rid:R.base.id,sets:[]};a.push(e);}
     const list=seg.warm?(e.warm||(e.warm=[])):e.sets;   /* 워밍업은 따로 보관해 증량 제안에 섞이지 않게 */
     const k=list.findIndex(x=>x.n===seg.setNo);
@@ -1195,12 +1211,24 @@ function commitSet(){
     if(a.length>40)a.splice(0,a.length-40);
   });
   if(logOn(R.base))store.set('log',LOG);
-  if(any&&!seg.warm){R.did[didKey(seg)]=1;R.lastAt=Date.now();}
+  if(!seg.warm){if(any){R.did[didKey(seg)]=1;R.lastAt=Date.now();}else delete R.did[didKey(seg)];}
+  if(gone)toast((seg.warm?'워밍업 ':'')+seg.setNo+'세트 기록을 지웠어요');
+}
+/* 이번 운동에서 이미 저장한 이 세트의 기록 */
+function savedSet(st,seg){const e=thisSession(lk(st),R.sid),l=e&&(seg.warm?e.warm:e.sets);return(l&&l.find(x=>x.n===seg.setNo))||null;}
+function dropSet(key,seg){
+  const a=LOG[key],e=a.find(x=>x.t===R.sid),keep=x=>x.n!==seg.setNo;
+  if(seg.warm){e.warm=e.warm.filter(keep);if(!e.warm.length)delete e.warm;}else e.sets=e.sets.filter(keep);
+  if(!e.sets.length&&!e.warm){a.splice(a.indexOf(e),1);if(!a.length)delete LOG[key];}
 }
 /* '세트 완료'를 연달아 두 번 누르면 바로 바뀐 화면의 다른 버튼이 눌리므로, 누른 뒤 0.5초 동안의 탭은 무시한다 */
 let setDoneAt=-1e9;
 document.addEventListener('click',e=>{if(performance.now()-setDoneAt<500){e.stopPropagation();e.preventDefault();}},true);
-function setDone(){setDoneAt=performance.now();commitSet();goSkip();}
+function setDone(){
+  setDoneAt=performance.now();commitSet();
+  if(R.paused){ensureAudio();$('#tConfirm').hidden=true;unpause();keepAlive(wantKeep());paintPlay();}   /* 멈춘 채 세트를 마쳤으면 휴식 시간은 바로 흐르게 */
+  goSkip();
+}
 function markDone(rt,at){
   if(!logOn(rt))return;
   const a=DONE[rt.id]||(DONE[rt.id]=[]);
@@ -1287,9 +1315,10 @@ function buildSegments(rt){
 }
 const totalSec=rt=>buildSegments(rt).reduce((a,s)=>a+segW(s),0);
 
-/* 소리: 휴대폰 스피커가 잘 내는 1~2kHz 음역, 압축기로 음량 끌어올림 */
-const VOL={low:0.35,mid:0.65,high:1};
-let ac=null,master=null;
+/* 소리: 휴대폰 스피커가 잘 내는 1~2kHz 음역, 압축기로 음량 끌어올림.
+   크기 조절은 압축기 뒤에서 한다. 앞에서 줄이면 압축기가 작은 소리를 덜 눌러 '보통'과 '크게'가 거의 같아진다 */
+const VOL={low:0.35,mid:0.75,high:1.4};
+let ac=null,master=null,volume=null;
 function ensureAudio(){
   try{
     if(!ac){
@@ -1299,15 +1328,15 @@ function ensureAudio(){
         ac=new AC();
         const comp=ac.createDynamicsCompressor();
         comp.threshold.value=-18;comp.knee.value=12;comp.ratio.value=8;comp.attack.value=0.002;comp.release.value=0.2;
-        master=ac.createGain();master.gain.value=VOL[settings.vol];
-        master.connect(comp);comp.connect(ac.destination);
+        master=ac.createGain();volume=ac.createGain();volume.gain.value=VOL[settings.vol];
+        master.connect(comp);comp.connect(volume);volume.connect(ac.destination);
         ac.onstatechange=()=>{if(ac.state==='running')checkSync(performance.now());};
       }
     }
     if(ac&&ac.state==='suspended')ac.resume();
   }catch(e){}
 }
-function setMasterVol(){try{if(master)master.gain.value=VOL[settings.vol];}catch(e){}}
+function setMasterVol(){try{if(volume)volume.gain.value=VOL[settings.vol];}catch(e){}}
 function toneAt(dest,freq,ms,t,vol,type){
   try{
     const o=ac.createOscillator(),g=ac.createGain(),v=vol||0.8,end=t+ms/1000;
@@ -1650,17 +1679,17 @@ function stateLabel(seg,st){
   return '늘린 채 유지';
 }
 const pairName=seg=>R.rt.steps[seg.step].n+(seg.step2!=null?' + '+R.rt.steps[seg.step2].n:'');
-/* 다음 세트의 무게·횟수 미리 보기 (세트 화면에서는 지금 입력한 값을 이어 받는 경우까지 반영) */
+/* 다음 세트의 무게·횟수 미리 보기 (세트 화면에서는 지금 입력한 값대로 마쳤을 때 채워질 값) */
 function planText(seg,live){
   if(!logOn(R.base)||!seg)return '';
   const cur=R.segs[R.idx],ids=[seg.step].concat(seg.step2!=null?[seg.step2]:[]);
   return ids.map((i,k)=>{
-    const st=R.rt.steps[i];let d=null;
+    const st=R.rt.steps[i];let now=null;
     if(live&&cur.type==='set'&&!cur.warm&&!seg.warm&&(cur.step===i||cur.step2===i)){
       const row=document.querySelector('#tLog .lg-row[data-step="'+i+'"]');
-      if(row)d={w:parseFloat(String(row.querySelector('.lg-w').value).replace(',','.'))||0,r:parseInt(row.querySelector('.lg-r').value,10)||0};
+      if(row)now=Object.assign({n:cur.setNo},rowVal(row));
     }
-    if(!d)d=seg.warm?warmDefault(st,seg,R.sid):logDefault(st,seg.setNo,seg.setTotal,R.sid);
+    const d=seg.warm?warmDefault(st,seg,R.sid):logDefault(st,seg.setNo,seg.setTotal,R.sid,now);
     return(ids.length>1?'AB'[k]+' ':'')+(d.w>0?fmtW(d.w)+'kg × ':'')+d.r+'회';
   }).join(' · ');
 }
@@ -1697,6 +1726,7 @@ function paintSegment(){
   if(src){if(im.getAttribute('src')!==src)im.src=src;im.alt=st.n;fig.hidden=false;}else fig.hidden=true;
   const src2=pair?imgFor(R.rt,seg.step2):'',fig2=$('#tFigure2'),im2=$('#tImg2');
   if(src2){if(im2.getAttribute('src')!==src2)im2.src=src2;im2.alt=st2.n;fig2.hidden=false;}else fig2.hidden=true;
+  $('#tFigs').hidden=!src&&!src2;
   if(pair){
     const row=(k,x)=>'<li><b>'+k+'</b><span class="pn">'+x.n+'</span><span class="pr">'+x.rp+(x.per?' · '+x.per:'')+'</span></li>';
     $('#tPair').innerHTML=row('A',st)+row('B',st2);
@@ -1714,17 +1744,23 @@ function paintSegment(){
   else if(st.tips&&seg.phase&&st.tips[seg.phase]){cue=st.tips[seg.phase];}
   else if(st.tip){cue=st.tip;}
   underEl.textContent=under;
-  $('#tCue').textContent=cue;
-  const dots=$('#tDots');
-  if(st.pnf&&seg.type==='work'){
-    dots.hidden=false;
-    Array.prototype.forEach.call(dots.children,(d,i)=>d.classList.toggle('on',i<seg.cycle));
-  }else dots.hidden=true;
+  /* 안내 문구와 PNF 점의 자리는 동작 단위로 정한다: 같은 동작 안에서 그림 크기가 출렁이지 않고, 문구가 없는 동작은 그만큼 그림이 커진다 */
+  $('#tCue').textContent=cue;$('#tCue').hidden=R.rt.type!=='strength'&&!(st.pnf||st.tip||st.tips||st.reps);
+  const dots=$('#tDots'),dotOn=!!st.pnf&&seg.type==='work';
+  dots.hidden=!st.pnf;dots.classList.toggle('off',!dotOn);
+  if(dotOn)Array.prototype.forEach.call(dots.children,(d,i)=>d.classList.toggle('on',i<seg.cycle));
   $('#tNext').textContent=nextText();
   paintLog(seg);$('#tNext').textContent=nextText();
-  const sd=$('#tSetDone');sd.hidden=seg.type!=='set';sd.textContent=seg.last?'마지막 세트 완료':'세트 완료';
+  paintSetDone();
   $('#tDefer').hidden=!deferInfo();
   $('#tSwap').hidden=!swapAvail(seg);
+}
+/* 이미 저장한 세트의 횟수를 모두 0으로 고치면 '기록 지우기'로 바뀐다 */
+function paintSetDone(){
+  const seg=R.segs[R.idx],sd=$('#tSetDone');sd.hidden=seg.type!=='set';if(sd.hidden)return;
+  const rows=Array.from(document.querySelectorAll('#tLog .lg-row'));
+  const clear=rows.length>0&&rows.every(x=>!rowVal(x).r)&&rows.some(x=>savedSet(R.rt.steps[+x.dataset.step],seg));
+  sd.textContent=clear?'이 세트 기록 지우기':seg.last?'마지막 세트 완료':'세트 완료';
 }
 function swapAvail(seg){
   if(!R||!R.base||!seg)return false;
@@ -1832,24 +1868,33 @@ function togglePause(){
     R.pauseRemain=R.segs[R.idx].dur*1000-(now-R.segStart);
     hush();unbook();keepAlive(false);
   }else{
-    R.paused=false;R.pausedTotal+=now-R.pausedAt;
-    R.segStart=now-(R.segs[R.idx].dur*1000-R.pauseRemain);
+    unpause();
     paintSegment();book(false);keepAlive(wantKeep());
   }
   paintPlay();persist();updateMedia();
 }
-function jump(i){
+function unpause(){
+  const now=performance.now();
+  R.paused=false;R.pausedTotal+=now-R.pausedAt;
+  R.segStart=now-(R.segs[R.idx].dur*1000-R.pauseRemain);
+}
+/* i번째 구간으로 이동. left(ms)를 주면 그만큼만 남은 상태로 조용히 들어간다 */
+function jump(i,left){
+  R.from=null;
   R.idx=Math.max(0,Math.min(R.segs.length-1,i));
-  R.segStart=performance.now();
-  if(R.paused)R.pauseRemain=R.segs[R.idx].dur*1000;
-  enterSegment(true);
-  if(!R.paused)book(true);
+  const dur=R.segs[R.idx].dur*1000,fresh=left==null;
+  R.segStart=performance.now()-(fresh?0:dur-left);
+  if(R.paused)R.pauseRemain=fresh?dur:left;
+  enterSegment(fresh);
+  if(!R.paused)book(fresh);
 }
 function goPrev(){
   if(R.rt.type==='strength'){
+    const g=R.segs[R.idx],now=performance.now();
+    /* 휴식 중에 돌아가면 남은 휴식을 기억해 둔다 (backToRest) */
+    const from=g.type==='rest'?{i:R.idx,at:now,left:R.paused?R.pauseRemain:g.dur*1000-(now-R.segStart),run:!R.paused}:R.from;
     let j=R.idx-1;while(j>=0&&R.segs[j].type!=='set')j--;
-    if(R.segs[R.idx].type==='rest'&&j>=0){jump(j);return;}
-    jump(j>=0?j:R.idx);return;
+    jump(j>=0?j:R.idx);R.from=from||null;return;
   }
   const p=prepIndexOf(R.segs[R.idx].step);
   if(R.idx>p){jump(p);return;}
@@ -1888,7 +1933,21 @@ function toast(msg){
   const el=$('#tToast');el.textContent=msg;el.hidden=false;clearTimeout(toastT);
   toastT=setTimeout(()=>{el.hidden=true;},2600);
 }
+/* 휴식 중에 '이전'으로 돌아와 기록만 고친 경우: 쉬던 자리로 돌아가 남은 휴식을 이어 간다.
+   돌아온 지 오래됐으면(예상 세트 시간의 60%, 최소 20초) 세트를 실제로 한 것으로 보고 새로 쉰다 */
+function backToRest(){
+  const f=R.from,seg=R.segs[R.idx];
+  if(!f||seg.type!=='set'||f.i<=R.idx)return false;
+  const gone=performance.now()-f.at;
+  if(gone>Math.max(20,(seg.est||40)*.6)*1000)return false;
+  /* 두 세트 넘게 돌아가 고치던 중이면, 사이에 고치다 만 세트부터 마저 보여 준다 */
+  const k=R.segs.findIndex((g,i)=>i>R.idx&&i<f.i&&g.type==='set'&&[g.step,g.step2].some(x=>x!=null&&R.draft[draftKey(g,x)]));
+  if(k>=0){jump(k);R.from=f;return true;}
+  jump(f.i,Math.max(5000,f.left-(f.run?gone:0)));
+  return true;
+}
 function goSkip(){
+  if(backToRest())return;
   passWork();
   if(R.idx>=R.segs.length-1){finish();return;}
   jump(R.idx+1);
@@ -2281,7 +2340,7 @@ function openConfirm(){
 $('#tClose').addEventListener('click',openConfirm);
 $('#tStay').addEventListener('click',()=>{
   $('#tConfirm').hidden=true;
-  if(R&&!R.wasPaused)togglePause();
+  if(R&&!R.wasPaused&&R.paused)togglePause();
 });
 $('#tEnd').addEventListener('click',stop);
 let zoomClosing=false;
@@ -2311,14 +2370,20 @@ window.addEventListener('pagehide',persist);
 /* 설정 */
 const sSound=$('#setSound'),sVoice=$('#setVoice');
 sSound.checked=settings.sound;sVoice.checked=settings.voice;
-$('#tLog').addEventListener('input',e=>{saveDraft(e);$('#tNext').textContent=nextText();});
-$('#tLog').addEventListener('click',e=>{if(e.target.closest('button')){saveDraft(e);$('#tNext').textContent=nextText();}});
-let resetT=0;
+const logEdited=e=>{saveDraft(e);$('#tNext').textContent=nextText();paintSetDone();};
+$('#tLog').addEventListener('input',logEdited);
+$('#tLog').addEventListener('click',e=>{if(e.target.closest('button'))logEdited(e);});
+/* 모두 지우기: 연달아 눌러 한꺼번에 지워지지 않도록 누른 뒤 1초 동안은 다음 탭을 받지 않고, 지운 뒤 10초 안에는 되돌릴 수 있다 */
+const wipe={step:0,at:-1e9,timer:0,old:null};
 $('#logReset').addEventListener('click',e=>{
-  const b=e.currentTarget;
-  if(!resetT){b.textContent='한 번 더 누르면 삭제';resetT=setTimeout(()=>{resetT=0;b.textContent='모두 지우기';},4000);return;}
-  clearTimeout(resetT);resetT=0;LOG={};DONE={};store.set('log',LOG);store.set('done',DONE);b.textContent='지웠어요';
-  setTimeout(()=>{b.textContent='모두 지우기';},1500);renderHome();
+  const b=e.currentTarget,now=performance.now();
+  if(now-wipe.at<1000)return;
+  wipe.at=now;clearTimeout(wipe.timer);
+  const to=(step,text,ms)=>{wipe.step=step;b.textContent=text;wipe.timer=setTimeout(()=>{wipe.step=0;wipe.old=null;b.textContent='모두 지우기';},ms);};
+  if(wipe.step===0){to(1,'한 번 더 누르면 모두 삭제',5000);return;}
+  if(wipe.step===1){wipe.old=[LOG,DONE];LOG={};DONE={};to(2,'지웠어요 · 되돌리기',10000);}
+  else{LOG=wipe.old[0];DONE=wipe.old[1];to(0,'되돌렸어요',1500);}
+  store.set('log',LOG);store.set('done',DONE);renderHome();
 });
 const sBar=$('#setBar'),sPlates=$('#setPlates');
 sBar.value=fmtW(settings.bar);sPlates.value=settings.plates.map(fmtW).join(', ');
