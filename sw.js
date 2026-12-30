@@ -1,6 +1,6 @@
 // 스트레칭 타이머 오프라인 작동 파일
 // 수정본을 올릴 때 VERSION 숫자를 올리면 휴대폰의 앱이 새 파일로 바뀝니다.
-const VERSION = 'v64';
+const VERSION = 'v65';
 const APP_CACHE = 'stretch-timer-app-' + VERSION;
 const FONT_CACHE = 'stretch-timer-fonts';
 const APP_FILES = [
@@ -13,9 +13,10 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
+  // 이 앱의 옛 버전만 지움. 저장 공간은 같은 주소의 다른 앱(수업 타이머 등)과 함께 쓰므로 이름으로 구분
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== APP_CACHE && k !== FONT_CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('stretch-timer-') && k !== APP_CACHE && k !== FONT_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
