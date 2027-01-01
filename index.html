@@ -15,9 +15,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#F2F5F3; --surface:#FFFFFF; --ink:#1E2B28; --muted:#5D6B67; --line:#D6DEDA;
-  --move:#1B8A72; --stretch:#D44A5C; --contract:#2D68D2; --prep:#7B8784;
-  --move-soft:#E1F2EC; --stretch-soft:#FBE6E9; --contract-soft:#E3ECFB; --prep-soft:#E8ECEA;
+  --paper:#F4F6F9; --surface:#FFFFFF; --ink:#121826; --muted:#5F6B7E; --line:#E4E8EF;
+  --soft:#F0F2F6; --tint:#EDF3FF; --ok:#138A60; --shadow:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.06);
+  --move:#17845F; --stretch:#D44A5C; --contract:#2A63D4; --prep:#717D90;
+  --move-soft:#E0F5EE; --stretch-soft:#FBE6E9; --contract-soft:#E7EFFD; --prep-soft:#E9ECF2;
   --num:"Anybody","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --ui:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
   color-scheme:light;
@@ -27,16 +28,18 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --paper:#131A18; --surface:#1B2421; --ink:#E6EEEB; --muted:#98A6A1; --line:#2B3632;
-    --move:#45C4A5; --stretch:#FF6C7C; --contract:#6E9EFF; --prep:#8F9C98;
-    --move-soft:#16312A; --stretch-soft:#3A1E23; --contract-soft:#1A2640; --prep-soft:#222C29;
+    --paper:#0F1319; --surface:#181E27; --ink:#F1F4F8; --muted:#98A2B3; --line:#283040;
+    --soft:#222A36; --tint:#1B2A46; --ok:#2CC38D; --shadow:none;
+    --move:#45C4A5; --stretch:#FF6C7C; --contract:#6A9CFF; --prep:#8E99AB;
+    --move-soft:#123429; --stretch-soft:#3A1E23; --contract-soft:#1C2D4F; --prep-soft:#222A36;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --paper:#131A18; --surface:#1B2421; --ink:#E6EEEB; --muted:#98A6A1; --line:#2B3632;
-  --move:#45C4A5; --stretch:#FF6C7C; --contract:#6E9EFF; --prep:#8F9C98;
-  --move-soft:#16312A; --stretch-soft:#3A1E23; --contract-soft:#1A2640; --prep-soft:#222C29;
+  --paper:#0F1319; --surface:#181E27; --ink:#F1F4F8; --muted:#98A2B3; --line:#283040;
+  --soft:#222A36; --tint:#1B2A46; --ok:#2CC38D; --shadow:none;
+  --move:#45C4A5; --stretch:#FF6C7C; --contract:#6A9CFF; --prep:#8E99AB;
+  --move-soft:#123429; --stretch-soft:#3A1E23; --contract-soft:#1C2D4F; --prep-soft:#222A36;
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:inherit}
@@ -323,7 +326,6 @@ svg[hidden]{display:none}
 .ver{margin:10px 0 0;font-size:12px;color:var(--muted)}
 .rt-last{margin-top:6px;font-size:12px;color:var(--muted)}
 .rt-last b{color:var(--rail);font-weight:700;margin-right:4px}
-.rt.next{box-shadow:0 0 0 2px var(--rail) inset}
 .pair-list{list-style:none;margin:6px auto 0;padding:0;width:100%;max-width:360px;display:grid;gap:6px}
 .pair-list[hidden],#tName[hidden],#tDetail[hidden]{display:none}
 .pair-list li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:baseline;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
@@ -396,13 +398,177 @@ svg[hidden]{display:none}
 .bk-row{display:flex;gap:8px;margin-top:10px}
 .bk-row button{flex:1;padding:12px 8px;font-size:15px}
 .bk-msg{margin:8px 0 0;font-size:13.5px;font-weight:600}
+
+/* ===== v68 디자인 ===== */
+svg{flex:none}
+.home-head{padding-top:4px}
+.home-head small{display:block;font-size:12.5px;font-weight:700;color:var(--muted);min-height:19px}
+.home-head h1{font-size:27px;margin:0 0 12px;letter-spacing:-.02em}
+.tabs{background:var(--prep-soft);border-radius:13px}
+.tabs button{border-radius:10px}
+.primary{background:linear-gradient(180deg,#3672E8,#2558C8);color:#fff;border-radius:15px}
+.ghost{border-radius:15px;background:var(--surface)}
+.rt{border:0;border-radius:18px;box-shadow:var(--shadow)}
+.week,.rlist{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);margin:0 0 12px}
+.week{padding:12px 14px 10px}
+.wk{display:flex;justify-content:space-between}
+.wk div{text-align:center;font-size:11.5px;font-weight:700;color:var(--muted)}
+.wk i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--soft);margin-bottom:4px}
+.wk svg{width:16px;height:16px}
+.wk .did i{background:var(--ok);color:#fff}
+.wk .today i{box-shadow:0 0 0 2px var(--contract) inset}
+.wk .today{color:var(--contract)}
+.week p{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.rt.hero{display:block;min-height:0;padding:16px;margin:0 0 12px;border-radius:22px;background:linear-gradient(135deg,#2F6FE6,#2452BD);color:#fff}
+.rt.hero::before,.rt.li::before{display:none}
+.hero .ht{min-height:96px;padding-right:112px}
+.hero u{display:inline-block;text-decoration:none;background:rgba(255,255,255,.2);border-radius:20px;padding:2px 10px;font-size:11.5px;font-weight:700}
+.hero .rt-label{display:block;font-size:23px;font-weight:700;margin:8px 0 3px;letter-spacing:-.02em}
+.hero p{margin:0;font-size:12.5px;line-height:1.6;color:#E6EEFF}
+.hero img{position:absolute;right:14px;top:16px;width:104px;height:94px;object-fit:contain;background:#fff;border-radius:14px}
+.hbtn{display:block;width:100%;margin-top:14px;border:0;border-radius:13px;padding:12px;background:#fff;color:#2452BD;font-weight:700;font-size:15.5px;cursor:pointer}
+.rlist{padding:3px 14px}
+.rt.li{display:flex;flex-direction:row;align-items:center;gap:11px;min-height:0;padding:9px 0;background:none;box-shadow:none;border-radius:0;border-top:1px solid var(--line)}
+.rt.li:first-child{border-top:0}
+.li .tx{flex:1;min-width:0}
+.li .rt-label{display:block;font-size:15px}
+.li small{display:block;font-size:12px;color:var(--muted)}
+.li .chev{color:var(--muted);font-size:20px;font-weight:400}
+.bd{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;font-style:normal;font-size:13px;font-weight:700;background:var(--contract-soft);color:var(--contract)}
+.bd.l{background:var(--move-soft);color:var(--ok)}
+.bd.f{background:#F0E9FD;color:#6D3FC9}
+.bd.m{background:var(--stretch-soft);color:#BE3348}
+:root[data-theme="dark"] .bd.f{background:#2C2147;color:#BB9BF5}
+:root[data-theme="dark"] .bd.m{color:#FF8D9A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bd.f{background:#2C2147;color:#BB9BF5}:root:not([data-theme="light"]) .bd.m{color:#FF8D9A}}
+
+/* 스트레칭 화면은 묶음 상자를 없는 것처럼 두어 지금 배치를 그대로 쓴다 */
+#timer:not(.strength) .t-card,#timer:not(.strength) .t-dock{display:contents}
+#timer:not(.strength) .t-acts{order:9}
+.t-segs,.rest-chip{display:none}
+
+/* 근력 화면: 화면 높이에 고정하고, 남는 높이에 세트 표가 들어간다(넘치면 표만 스크롤) */
+#timer.strength{height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:0;overflow-y:auto;padding:10px 14px 8px}
+#timer.strength>*{flex:none}
+#timer.strength .icon-btn,#timer.strength .t-step,#timer.strength .pip-btn{background:var(--surface);box-shadow:var(--shadow)}
+#timer.strength #tTitle{text-align:left;color:var(--ink);font-weight:700;font-size:14.5px}
+#timer.strength .t-progress{display:none}
+#timer.strength .t-segs{display:flex;gap:4px;margin:9px 2px 0}
+.t-segs i{flex:1;height:5px;border-radius:5px;background:var(--line);overflow:hidden}
+.t-segs i.now{background:var(--contract-soft)}
+.t-segs b{display:block;height:100%;background:var(--contract);border-radius:5px}
+#timer.strength .t-main{flex:1 1 auto;justify-content:flex-start;align-items:stretch;gap:8px;padding:8px 0 0;min-height:max-content}
+.strength .t-card{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:8px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:8px 10px}
+.strength .t-card .t-figs{flex:0 0 100%;height:clamp(64px,12vh,112px);min-height:0;max-height:none;margin:0;max-width:none}
+.strength .t-card .t-figure{background:#fff;border:0}
+#timer.strength .t-card .t-figure img{filter:none}
+.strength.pair .t-acts{flex:1 1 auto}
+.strength.pair .rest-chip{margin:6px 0 0}
+.strength.pair .t-acts .defer{margin-top:6px}
+.strength .t-card .tags{display:none}
+.strength #tName{flex:1 1 auto;text-align:left;margin:6px 0 0;font-size:19px}
+.strength #tDetail{order:2;text-align:left;font-size:12px;font-weight:700;background:var(--soft);border-radius:6px;padding:2px 8px;margin:4px 0 0}
+.strength .rest-chip{display:inline-block;order:3;margin:4px auto 0 0;font-size:12px;font-weight:700;color:var(--muted);background:var(--soft);border-radius:6px;padding:2px 8px}
+.strength .rest-chip:empty{display:none}
+.strength .t-acts{order:4;flex:0 0 100%;justify-content:flex-end;gap:6px}
+.strength .t-acts .defer{margin:6px 0 0;padding:5px 11px;font-size:12px}
+.strength .pair-list{flex:0 0 100%;max-width:none;grid-template-columns:1fr 1fr;margin:6px 0 0}
+.strength .pair-list li{display:block;background:var(--soft);border:0;padding:5px 8px;line-height:1.35}
+.strength .pair-list b{display:inline-block;width:18px;height:18px;border-radius:5px;background:var(--contract);color:#fff;font-size:11px;line-height:18px;text-align:center;margin-right:5px}
+.strength .pair-list li+li b,.t-table .pb u,.strength .lg-row+.lg-row .lg-n i{background:#B75A12}
+.strength .pair-list .pn{font-size:12.5px}
+.strength .pair-list .pr{display:block;font-size:11.5px}
+
+.t-table{display:none}
+.strength .t-table:not([hidden]){display:block;position:relative;flex:1 1 0;min-height:112px;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:0 8px 6px}
+.t-table .tr{display:grid;grid-template-columns:46px 1fr 62px 44px 30px;align-items:center;width:100%;min-height:34px;border:0;border-radius:11px;background:none;padding:0;text-align:center;font-size:14.5px;color:var(--ink);position:relative}
+.t-table.bw .tr{grid-template-columns:46px 1fr 70px 30px}
+.t-table button.tr{cursor:pointer}
+.t-table .th{position:sticky;top:0;z-index:1;min-height:26px;background:var(--surface);border-radius:0;font-size:11.5px;font-weight:700;color:var(--muted)}
+.t-table .sn{display:flex;justify-content:center;align-items:center;gap:4px;font-weight:700;color:var(--muted)}
+.t-table u{text-decoration:none;width:17px;height:17px;border-radius:5px;background:var(--contract);color:#fff;font-size:10.5px;line-height:17px}
+.t-table .pv{color:var(--muted);font-size:13px}
+.t-table .v{font-weight:700;font-size:16px;font-family:var(--num)}
+.t-table .wait .v{color:var(--muted);font-weight:500}
+.t-table .ck{display:grid;place-items:center;justify-self:center;width:23px;height:23px;border-radius:50%;border:2px solid var(--line);color:transparent}
+.t-table .ck svg{width:13px;height:13px}
+.t-table .done .ck,.t-table .warm.ok .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+.t-table .cur{background:var(--tint);min-height:42px}
+.t-table .cur::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:4px;border-radius:4px;background:var(--contract)}
+.t-table .cur .sn,.t-table .cur .v{color:var(--contract)}
+.t-table .cur .v{font-size:20px}
+.t-table .cur .ck{border-color:var(--contract)}
+.t-table .warm{display:flex;align-items:center;gap:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:5px 8px 6px;font:700 12.5px/1.4 var(--ui);color:var(--muted);cursor:pointer}
+.t-table .warm .ck{width:19px;height:19px;font-style:normal}
+.t-table .warm b{margin-left:auto}
+
+.strength .t-dock{flex:none;display:flex;flex-direction:column;margin:0 -14px;background:var(--surface);border-radius:22px 22px 0 0;box-shadow:0 -6px 20px rgba(16,24,40,.08);padding:8px 14px 0}
+.strength .lg{max-width:none;margin:0;gap:4px}
+.strength .lg-row{background:none;border:0;border-radius:0;padding:0}
+.strength .lg-top{display:none}
+.strength.pair .lg-top{display:flex;margin:0 2px}
+.strength.pair .lg-n{font-size:12.5px}
+.strength .lg-n i{display:inline-block;width:17px;height:17px;border-radius:5px;background:var(--contract);color:#fff;font-size:10.5px;line-height:17px;text-align:center}
+.strength .lg-t{font-size:11.5px}
+.strength .lg-ctls{gap:8px;margin-top:3px}
+.strength .lg-c{background:var(--soft);border-radius:14px;padding:3px}
+.strength .lg-c button{width:40px;height:40px;border-radius:11px;box-shadow:var(--shadow)}
+.strength.pair .lg-c button{height:34px}
+.strength .lg-p{margin:4px 2px 0;font-size:12.5px}
+.strength .lg-h{margin:4px 2px 0;font-size:11.5px}
+.strength .lg-h.plain{display:none}
+.strength .cue{display:none}
+.strength .set-done{max-width:none;margin:7px 0 0;border-radius:15px;padding:13px;font-size:17px;background:linear-gradient(180deg,#3672E8,#2558C8);color:#fff}
+.strength .dots{display:none}
+#timer.strength .next{margin:0 -14px;padding:5px 14px 0;background:var(--surface);font-size:12.5px;min-height:0}
+#timer.strength .next.same{display:none}
+#timer.strength .t-controls,#timer.strength.logset .t-controls{justify-content:space-between;gap:8px;margin:0 -14px -8px;padding:6px 20px 8px;background:var(--surface)}
+#timer.strength .ctl,#timer.strength.logset .ctl{flex-direction:row;gap:4px;min-width:0;height:40px;padding:0 8px;border:0;border-radius:999px;background:none}
+#timer.strength .ctl .ci,#timer.strength .ctl.play .ci{width:28px;height:28px;border:0;background:transparent;color:var(--muted)}
+#timer.strength .ctl .ci svg{width:18px;height:18px}
+#timer.strength .cl{font-size:12.5px;font-weight:700}
+
+/* 휴식: 아래 패널을 어둡게, 원형 타이머와 다음 세트 */
+#timer.strength.resting .t-dock{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;column-gap:16px;align-items:center;background:#151C2C;color:#fff;padding:14px 16px 4px}
+.strength.resting .t-dock>.lg,.strength.resting #tSetDone{display:none}
+#timer.strength.resting .ring{grid-column:1;grid-row:1/3;--rs:min(36vw,17vh,148px);margin:0}
+.strength.resting .track{stroke:rgba(255,255,255,.14)}
+.strength.resting .arc{stroke:#6A9CFF}
+.strength.resting .num{color:#fff}
+.strength.resting .under{color:#AEB8CC;font-size:12px;bottom:19%}
+.strength.resting .cue{display:block;grid-column:2;grid-row:1;align-self:end;color:#fff;font-size:17px;line-height:1.4;text-align:left;margin:0 0 8px}
+.strength.resting .go-now{grid-column:2;grid-row:2;align-self:start;margin:0;padding:11px;font-size:15.5px}
+#timer.strength.resting .next,#timer.strength.resting .t-controls{background:#151C2C}
+#timer.strength.resting .cl,#timer.strength.resting .ctl .ci{color:#AEB8CC}
+.go-now[hidden]{display:none}
+
+@media (max-height:760px){
+  .strength .t-card .t-figs{height:clamp(52px,10vh,76px)}
+  .strength #tName{font-size:17px;margin-top:3px}
+  .strength .t-acts .defer{margin-top:3px;padding:3px 10px}
+  .strength .lg-c button{height:34px}
+  .strength .set-done{padding:10px;margin-top:5px}
+  #timer.strength .ctl,#timer.strength.logset .ctl{height:34px}
+}
+@media (max-height:690px){
+  .strength .t-card{padding:5px 8px}
+  .strength .t-card .t-figs{height:60px}
+  .strength.pair .t-card .t-figs{display:none}
+  .strength.pair .pair-list{margin:0}
+  .strength.pair .lg-t{display:none}
+  .strength.pair .lg-ctls{margin-top:1px}
+  .strength.pair .lg-c button{height:30px}
+  .strength .t-table:not([hidden]){min-height:96px}
+  .strength .lg-h:not(.up){display:none}
+}
 </style>
 </head>
 <body>
 
 <main id="home" class="screen">
   <header class="home-head">
-    <h1>스트레칭 타이머</h1>
+    <small id="homeDate"></small>
+    <h1 id="homeTitle">스트레칭 타이머</h1>
   </header>
   <div id="update" class="update" hidden role="status"><span>새 버전이 준비됐어요</span><button type="button" id="updateGo" class="primary">새로고침</button></div>
   <div id="resume" class="resume" hidden>
@@ -449,7 +615,7 @@ svg[hidden]{display:none}
       <button type="button" data-len="normal">보통</button>
       <button type="button" data-len="long">길게</button>
     </div>
-    <p class="ver">앱 버전 v67</p>
+    <p class="ver">앱 버전 v68</p>
   </div></details>
 </main>
 
@@ -473,12 +639,19 @@ svg[hidden]{display:none}
     <span class="t-right"><button type="button" id="pipBtn" class="pip-btn" aria-pressed="false" aria-label="작은 창으로 보기" hidden>PIP</button><button type="button" id="tStepBtn" class="t-step" aria-label="전체 루틴 보기"><span id="tStep"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></span>
   </div>
   <div class="t-progress"><i id="tBar"></i></div>
+  <div id="tSegs" class="t-segs" aria-hidden="true"></div>
   <div class="t-main">
+    <div class="t-card" id="tCard">
     <div class="t-figs" id="tFigs"><button type="button" class="t-figure" id="tFigure" aria-label="그림 크게 보기" hidden><img id="tImg" alt=""></button><button type="button" class="t-figure" id="tFigure2" aria-label="그림 크게 보기" hidden><img id="tImg2" alt=""></button></div>
     <div class="tags" aria-live="polite"><span id="tSide" class="tag"></span><span id="tState" class="tag"></span></div>
     <h2 id="tName" aria-live="polite"></h2>
     <p id="tDetail"></p>
     <ul id="tPair" class="pair-list" hidden></ul>
+    <span id="tRest" class="rest-chip"></span>
+    <div class="t-acts"><button type="button" id="tDefer" class="defer" hidden>기구 사용 중 · 순서 넘기기</button><button type="button" id="tSwap" class="defer" hidden>동작 바꾸기</button></div>
+    </div>
+    <div id="tTable" class="t-table" hidden></div>
+    <div class="t-dock" id="tDock">
     <div id="tLog" class="lg" hidden></div>
     <button type="button" id="tRing" class="ring" aria-label="일시정지">
       <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="88"/><circle id="tArc" class="arc" cx="100" cy="100" r="88"/></svg>
@@ -488,7 +661,8 @@ svg[hidden]{display:none}
     <p id="tCue" class="cue"></p>
     <div id="tDots" class="dots" hidden aria-hidden="true"><i></i><i></i><i></i></div>
     <button type="button" id="tSetDone" class="set-done" hidden>세트 완료</button>
-    <div class="t-acts"><button type="button" id="tDefer" class="defer" hidden>기구 사용 중 · 순서 넘기기</button><button type="button" id="tSwap" class="defer" hidden>동작 바꾸기</button></div>
+    <button type="button" id="tGo" class="set-done go-now" hidden>바로 시작</button>
+    </div>
   </div>
   <p id="tNext" class="next"></p>
   <div class="t-controls">
@@ -1224,6 +1398,7 @@ function logRow(st,i,seg,label){
   row.querySelector('.lg-w').value=dv?dv.w:fmtW(d.w);row.querySelector('.lg-r').value=dv?dv.r:d.r;
   if(R&&R.base&&BW[R.base.id]){const wc=row.querySelector('.lg-c[data-k="w"]');if(wc)wc.hidden=true;}
   const h=row.querySelector('.lg-h');h.textContent=d.hint;h.classList.toggle('up',d.up);h.hidden=!d.hint;
+  h.classList.toggle('plain',!d.up&&/^지난번 [\d.×회 ·]+$/.test(d.hint));
   row.querySelectorAll('.lg-c button').forEach(b=>b.addEventListener('click',()=>{
     const wrap=b.parentNode,inp=wrap.querySelector('input'),dir=+b.dataset.d;
     if(wrap.dataset.k==='w'){const v=parseFloat(String(inp.value).replace(',','.'))||0;inp.value=fmtW(Math.max(0,v+dir));}
@@ -1572,7 +1747,9 @@ function show(id){
 let tab=store.get('tab','stretch');if(tab!=='strength'&&tab!=='rec')tab='stretch';
 function paintTabs(){
   document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;});
-  $('#legendStretch').hidden=tab!=='stretch';$('#legendStrength').hidden=tab!=='strength';
+  $('#legendStretch').hidden=tab!=='stretch';$('#legendStrength').hidden=true;
+  const d=new Date();$('#homeDate').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+'일월화수목금토'[d.getDay()]+'요일';
+  $('#homeTitle').textContent=tab==='strength'?'운동':'스트레칭 타이머';
   $('#groups').hidden=tab==='rec';$('#records').hidden=tab!=='rec';$('#settings').hidden=tab==='rec';
   document.querySelectorAll('[data-for="stretch"]').forEach(x=>{x.hidden=tab!=='stretch';});
   document.querySelectorAll('[data-for="strength"]').forEach(x=>{x.hidden=tab!=='strength';});
@@ -1609,6 +1786,7 @@ function renderHome(){
   paintResume();
   const wrap=$('#groups');wrap.innerHTML='';
   if(tab==='rec'){renderRecords();return;}
+  if(tab==='strength'){renderStrength(wrap);return;}
   GROUPS.filter(g=>g.tab===tab).forEach(g=>{
     const sec=document.createElement('section');sec.className='group';
     const h=document.createElement('h2');h.textContent=g.name;sec.appendChild(h);
@@ -1624,13 +1802,6 @@ function renderHome(){
       b.querySelector('.rt-min b').textContent=mins;
       if(!row)b.querySelector('.rt-focus').textContent=rt.focus;
       b.querySelector('.rt-count').textContent=cnt+'동작'+(rt.type==='strength'?' · '+setCount(rt)+'세트':'')+(off?' · '+off+'개 뺌':'');
-      if(logOn(rt)){
-        const arr=DONE[id]||[],last=arr.length?new Date(arr[arr.length-1]):null,wk=arr.filter(t=>t>=weekStart()).length;
-        const isNext=nextRids().indexOf(id)>=0,line=document.createElement('span');line.className='rt-last';
-        if(isNext){const nb=document.createElement('b');nb.textContent='다음 차례';line.appendChild(nb);b.classList.add('next');}
-        if(last)line.appendChild(document.createTextNode('마지막 '+(last.getMonth()+1)+'/'+last.getDate()+' · 이번 주 '+wk+'회'));
-        if(isNext||last)b.insertBefore(line,b.querySelector('.rt-count'));
-      }
       b.addEventListener('click',()=>openPreview(rt));
       pair.appendChild(b);
       if(row)pair.classList.add('rows');
@@ -1875,6 +2046,52 @@ function paintPreview(){
   const sb=$('#pvStart');sb.disabled=cnt===0;sb.textContent=cnt?'처음부터 시작':'동작을 하나 이상 남겨 주세요';
 }
 
+/* 근력 운동 탭: 이번 주 표시, 다음 차례 카드, 나머지 루틴 목록 */
+function nextRoutineId(){
+  let best=0,id='upperA';
+  CYCLES.forEach(cy=>cy.forEach((x,i)=>{const t=lastDoneAt(x);if(t>best){best=t;id=cy[(i+1)%cy.length];}}));
+  return id;
+}
+const md=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate();};
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function routineButton(rt,cls){
+  const b=document.createElement('div');b.className='rt '+rt.mode+' '+cls;b.setAttribute('role','button');b.tabIndex=0;
+  b.addEventListener('click',()=>openPreview(rt));
+  b.addEventListener('keydown',e=>{if(e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPreview(rt);}});
+  return b;
+}
+function renderStrength(wrap){
+  const start=weekStart(),all=Object.keys(LOGGED).reduce((a,id)=>a.concat(DONE[id]||[]),[]),today=(new Date().getDay()+6)%7;
+  const did=[0,1,2,3,4,5,6].map(i=>all.some(t=>{const d=new Date(start);d.setDate(d.getDate()+i);return new Date(t).toDateString()===d.toDateString();}));
+  const week=document.createElement('section');week.className='week';
+  week.innerHTML='<div class="wk">'+[...'월화수목금토일'].map((n,i)=>'<div class="'+(did[i]?'did':'')+(i===today?' today':'')+'"><i>'+(did[i]?CHECK:'')+'</i>'+n+'</div>').join('')+'</div><p></p>';
+  const cnt=all.filter(t=>t>=start).length;
+  week.querySelector('p').textContent=cnt?'이번 주 '+cnt+'회 운동했어요':'이번 주 첫 운동을 시작해 보세요';
+  wrap.appendChild(week);
+  const ids=GROUPS.filter(g=>g.tab==='strength').reduce((a,g)=>a.concat(g.ids),[]),next=nextRoutineId();
+  const info=id=>{const rt=byId[id],v=view(rt),n=shownSteps(rt).length;return{rt,v,n,off:rt.steps.length-n,min:Math.round(totalSec(v)/60),last:lastDoneAt(id)};};
+  {
+    const x=info(next),hero=routineButton(x.rt,'hero');
+    hero.innerHTML='<div class="ht"><u>'+(x.last||all.length?'다음 차례':'추천')+'</u><span class="rt-label"></span><p></p></div><img alt=""><button type="button" class="hbtn">▶ 시작하기</button>';
+    hero.querySelector('.rt-label').textContent=x.rt.cell;
+    hero.querySelector('p').textContent=x.min+'분 · '+x.n+'동작 · '+setCount(x.rt)+'세트'+(x.off?' · '+x.off+'개 뺌':'')+(x.last?' · 마지막 '+md(x.last):'');
+    const first=shownSteps(x.v)[0],src=first?imgFor(x.v,x.v.steps.indexOf(first)):'',im=hero.querySelector('img');
+    if(src)im.src=src;else im.remove();
+    hero.querySelector('.hbtn').addEventListener('click',e=>{e.stopPropagation();if(savedRun())openPreview(x.rt);else startRoutine(x.rt,0);});
+    wrap.appendChild(hero);
+  }
+  const list=document.createElement('section');list.className='rlist';
+  ids.filter(id=>id!==next).forEach(id=>{
+    const x=info(id),b=routineButton(x.rt,'li'),g=x.rt.cell.slice(0,1),tone={상:'u',하:'l',전:'f',맨:'m'}[g]||'u';
+    b.innerHTML='<i class="bd '+tone+'">'+g+'</i><span class="tx"><span class="rt-label"></span><small></small></span><small class="d"></small><b class="chev">›</b>';
+    b.querySelector('.rt-label').textContent=x.rt.cell;
+    b.querySelector('.tx small').textContent=x.min+'분 · '+x.n+'동작'+(x.off?' · '+x.off+'개 뺌':'');
+    b.querySelector('.d').textContent=x.last?md(x.last):'';
+    list.appendChild(b);
+  });
+  wrap.appendChild(list);
+}
+
 /* 타이머 */
 let R=null;
 const T=$('#timer'),numEl=$('#tNum'),arcEl=$('#tArc'),barEl=$('#tBar'),underEl=$('#tUnder');
@@ -1943,7 +2160,7 @@ function paintSegment(){
   const pair=seg.step2!=null&&(seg.type==='set'||seg.type==='rest'),st2=pair?R.rt.steps[seg.step2]:null;
   T.classList.toggle('pair',pair);
   const lg=logOn(R.base)&&seg.type==='set';
-  $('#tName').hidden=pair;$('#tDetail').hidden=pair;$('#tPair').hidden=!pair||lg;
+  $('#tName').hidden=pair;$('#tDetail').hidden=pair;$('#tPair').hidden=!pair||(lg&&R.rt.type!=='strength');
   $('#tName').textContent=st.n;
   const src=imgFor(R.rt,seg.step),fig=$('#tFigure'),im=$('#tImg');
   if(src){if(im.getAttribute('src')!==src)im.src=src;im.alt=st.n;fig.hidden=false;}else fig.hidden=true;
@@ -1974,16 +2191,111 @@ function paintSegment(){
   if(dotOn)Array.prototype.forEach.call(dots.children,(d,i)=>d.classList.toggle('on',i<seg.cycle));
   $('#tNext').textContent=nextText();
   paintLog(seg);$('#tNext').textContent=nextText();
+  paintStrength(seg);
   paintSetDone();
   $('#tDefer').hidden=!deferInfo();
   $('#tSwap').hidden=!swapAvail(seg);
+}
+/* 근력 화면: 진행 막대, 세트 표, 휴식 패널 */
+let warmOpen=false,tableKey='';
+function paintStrength(seg){
+  const strength=R.rt.type==='strength',rest=strength&&seg.type==='rest';
+  T.classList.toggle('resting',rest);
+  $('#tGo').hidden=!rest;
+  const chip=$('#tRest'),nx=R.segs.findIndex((g,k)=>k>=R.idx&&g.type==='set'),tg=R.segs[nx];
+  const rs=strength&&tg?R.segs.find((g,k)=>k>nx&&g.type==='rest'&&!g.warm):null;
+  chip.textContent=strength&&tg&&!tg.warm&&rs?'휴식 '+fmtRest(rs.dur):'';
+  /* '다음:' 줄은 다음에 하는 동작이 바뀔 때만 보여 준다 (같은 동작은 표에 보인다) */
+  const after=strength?R.segs.find((g,k)=>k>R.idx&&g.type==='set'&&(!R.remain||todo(k))):null;
+  $('#tNext').classList.toggle('same',strength&&(rest||!after||after.step===seg.step));
+  paintSegs();
+  paintTable(true);
+}
+function paintSegs(){
+  const box=$('#tSegs');box.innerHTML='';
+  if(R.rt.type!=='strength')return;
+  const cur=R.segs[R.idx].step;
+  R.order.forEach(step=>{
+    const list=[];R.segs.forEach((g,i)=>{if(g.type==='set'&&g.step===step)list.push(i);});
+    const i=document.createElement('i'),b=document.createElement('b');
+    b.style.width=(list.length?list.filter(k=>k<R.idx).length/list.length*100:0)+'%';
+    if(step===cur)i.className='now';
+    i.appendChild(b);box.appendChild(i);
+  });
+}
+function paintTable(moved){
+  const box=$('#tTable'),on=R.rt.type==='strength'&&logOn(R.base);
+  box.hidden=!on;if(!on){box.innerHTML='';return;}
+  const cur=R.segs[R.idx],ti=R.segs.findIndex((g,k)=>k>=R.idx&&g.type==='set'),tg=R.segs[ti];
+  if(!tg){box.innerHTML='';return;}
+  const bw=!!BW[R.base.id],ids=[tg.step].concat(tg.step2!=null?[tg.step2]:[]),pair=ids.length>1;
+  const key=R.sid+':'+tg.step;if(key!==tableKey){tableKey=key;warmOpen=false;}
+  const sets=[];R.segs.forEach((g,i)=>{if(g.type==='set'&&g.step===tg.step)sets.push({g,i});});
+  const warm=sets.filter(o=>o.g.warm),work=sets.filter(o=>!o.g.warm);
+  const inputs=id=>{const row=cur.type==='set'&&document.querySelector('#tLog .lg-row[data-step="'+id+'"]');return row?rowVal(row):null;};
+  const txt=x=>bw?x.r+'회':fmtW(x.w)+'×'+x.r;
+  const keep=box.scrollTop;
+  box.innerHTML='<div class="tr th"><span>세트</span><span>지난번</span>'+(bw?'':'<span>kg</span>')+'<span>회</span><span></span></div>';
+  box.classList.toggle('bw',bw);
+  const addRows=o=>{
+    ids.forEach((id,k)=>{
+      const g=o.g,st=R.rt.steps[id],saved=savedSet(st,g),isCur=o.i===ti,prev=lastSession(lk(st),R.sid);
+      const pl=prev?(g.warm?(prev.warm||[]):prev.sets).find(x=>x.n===g.setNo):null;
+      let v=null;
+      if(isCur&&cur.type==='set')v=inputs(id);
+      else if(saved)v=saved;
+      else if(o.i>=ti){
+        let live=null;
+        if(!g.warm&&cur.type==='set'&&!cur.warm){const n=inputs(id);if(n)live=Object.assign({n:cur.setNo},n);}
+        v=g.warm?warmDefault(st,g,R.sid):logDefault(st,g.setNo,g.setTotal,R.sid,live);
+      }
+      const ok=!!saved&&!isCur,tap=!isCur&&(ok||o.i<R.idx);
+      const row=document.createElement(tap?'button':'div');
+      if(tap){row.type='button';row.setAttribute('aria-label',(g.warm?'워밍업 ':'')+g.setNo+'세트 고치기');row.addEventListener('click',()=>editSet(o.i));}
+      row.className='tr'+(isCur?' cur':ok?' done':' wait')+(pair?' p'+'ab'[k]:'');
+      const cell=(c,t)=>{const e=document.createElement('span');e.className=c;e.textContent=t;row.appendChild(e);return e;};
+      const no=cell('sn',k===0?(g.warm?'W':'')+g.setNo:'');
+      if(pair){const u=document.createElement('u');u.textContent='AB'[k];no.appendChild(u);}
+      cell('pv',pl?txt(pl):'–');
+      if(!bw)cell('v w',v?fmtW(v.w):'–');
+      cell('v r',v?String(v.r):'–');
+      cell('ck','').innerHTML=CHECK;
+      box.appendChild(row);
+    });
+  };
+  if(warm.length){
+    const doneAll=warm.every(o=>ids.some(id=>savedSet(R.rt.steps[id],o.g))),open=warmOpen||tg.warm;
+    const h=document.createElement('button');h.type='button';h.className='warm'+(doneAll?' ok':'');h.setAttribute('aria-expanded',String(open));
+    h.innerHTML='<i class="ck">'+CHECK+'</i><span></span><b>'+(open?'▴':'▾')+'</b>';
+    h.querySelector('span').textContent='워밍업 '+warm.length+'세트'+(doneAll?' 완료':'');
+    h.addEventListener('click',()=>{warmOpen=!warmOpen;paintTable(false);});
+    box.appendChild(h);
+    if(open)warm.forEach(addRows);
+  }
+  work.forEach(addRows);
+  box.scrollTop=keep;
+  if(moved)requestAnimationFrame(()=>{
+    const c=box.querySelector('.tr.cur');if(!c||!box.clientHeight)return;
+    const a=c.getBoundingClientRect(),b=box.getBoundingClientRect();
+    if(a.top<b.top+24||a.bottom>b.bottom)box.scrollTop+=a.top-b.top-box.clientHeight/2+a.height/2;
+  });
+}
+/* 표에서 지난 세트를 눌러 고치기: 저장하면 보고 있던 자리(세트 또는 남은 휴식)로 돌아온다 */
+function editSet(i){
+  if(!R||!R.active||i===R.idx)return;
+  const g=R.segs[R.idx],now=clock();
+  const from=R.from&&R.from.edit?R.from:{i:R.idx,at:now,left:g.type==='rest'?(R.paused?R.pauseRemain:g.dur*1000-(now-R.segStart)):0,run:!R.paused,edit:true};
+  jump(i,R.segs[i].dur*1000);
+  if(from.i!==i)R.from=from;
+  paintSetDone();
 }
 /* 이미 저장한 세트의 횟수를 모두 0으로 고치면 '기록 지우기'로 바뀐다 */
 function paintSetDone(){
   const seg=R.segs[R.idx],sd=$('#tSetDone');sd.hidden=seg.type!=='set';if(sd.hidden)return;
   const rows=Array.from(document.querySelectorAll('#tLog .lg-row'));
   const clear=rows.length>0&&rows.every(x=>!rowVal(x).r)&&rows.some(x=>savedSet(R.rt.steps[+x.dataset.step],seg));
-  sd.textContent=clear?'이 세트 기록 지우기':lastNow(seg)?'마지막 세트 완료':'세트 완료';
+  const no=(seg.warm?'워밍업 ':'')+seg.setNo+'세트';
+  sd.textContent=clear?'이 세트 기록 지우기':R.from&&R.from.edit?'고친 값 저장':lastNow(seg)?'마지막 세트 완료':no+' 완료';
 }
 /* 아직 할 세트인가: 본 세트는 기록이 없을 때, 워밍업은 그 운동을 아직 하나도 안 했을 때 */
 function todo(i){
@@ -2168,6 +2480,11 @@ function toast(msg){
    돌아온 지 오래됐으면(예상 세트 시간의 60%, 최소 20초) 세트를 실제로 한 것으로 보고 새로 쉰다 */
 function backToRest(){
   const f=R.from,seg=R.segs[R.idx];
+  if(f&&f.edit){   /* 표에서 눌러 고치던 중: 있던 자리로 */
+    if(f.i===R.idx)return false;
+    if(R.segs[f.i].type==='rest')jump(f.i,Math.max(5000,f.left-(f.run?clock()-f.at:0)));else jump(f.i);
+    return true;
+  }
   if(!f||seg.type!=='set'||f.i<=R.idx)return false;
   const gone=clock()-f.at;
   if(gone>Math.max(20,(seg.est||40)*.6)*1000)return false;
@@ -2381,6 +2698,7 @@ $('#tPlay').addEventListener('click',togglePause);
 $('#tPrev').addEventListener('click',goPrev);
 $('#tSkip').addEventListener('click',goSkip);
 $('#tSetDone').addEventListener('click',setDone);
+$('#tGo').addEventListener('click',goSkip);
 $('#tDefer').addEventListener('click',deferBlock);
 $('#tSwap').addEventListener('click',()=>openList(true));
 /* 전체 루틴 보기: 운동을 끝내지 않고 목록을 열어 보고, 원하는 동작으로 바로 이동 */
@@ -2638,7 +2956,7 @@ window.addEventListener('pagehide',persist);
 /* 설정 */
 const sSound=$('#setSound'),sVoice=$('#setVoice');
 sSound.checked=settings.sound;sVoice.checked=settings.voice;
-const logEdited=e=>{saveDraft(e);$('#tNext').textContent=nextText();paintSetDone();};
+const logEdited=e=>{saveDraft(e);$('#tNext').textContent=nextText();paintSetDone();if(R&&R.active)paintTable(false);};
 $('#tLog').addEventListener('input',logEdited);
 $('#tLog').addEventListener('click',e=>{if(e.target.closest('button'))logEdited(e);});
 /* 모두 지우기: 연달아 눌러 한꺼번에 지워지지 않도록 누른 뒤 1초 동안은 다음 탭을 받지 않고, 지운 뒤 10초 안에는 되돌릴 수 있다 */
