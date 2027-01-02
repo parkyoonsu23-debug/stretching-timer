@@ -626,7 +626,7 @@ svg{flex:none}
       <button type="button" data-len="normal">보통</button>
       <button type="button" data-len="long">길게</button>
     </div>
-    <p class="ver">앱 버전 v71</p>
+    <p class="ver">앱 버전 v72</p>
   </div></details>
 </main>
 
@@ -1326,8 +1326,8 @@ function logDefault(st,setNo,setTotal,sid,live){
     if(done)return{w:0,r:done.r,hint:'',up:false};
     if(last)return{w:0,r:last.r,hint:prev?'지난번 '+prev.sets.map(x=>x.r+'회').join(' · '):'',up:false};
     if(!prev||!prev.sets.length)return{w:0,r:hi,hint:'처음이에요. 목표 횟수에서 시작하세요',up:false};
-    const ok=prev.sets.length>=setTotal&&prev.sets.every(x=>x.r>=hi);
-    return{w:0,r:ok?hi:setAt(prev.sets,setNo).r,hint:ok?'지난번 전 세트 '+hi+'회 달성 → 템포를 느리게 하거나 한 단계 어려운 동작으로':'지난번 '+prev.sets.map(x=>x.r+'회').join(' · '),up:ok};
+    const ok=prev.sets.length>=setTotal&&prev.sets.every(x=>x.r>=hi),more=!ok&&prev.sets.length>=setTotal&&prev.sets.every(x=>x.r>=lo),was=setAt(prev.sets,setNo).r;
+    return{w:0,r:ok?hi:more?Math.max(was,Math.min(hi,was+1)):was,hint:ok?'지난번 전 세트 '+hi+'회 달성 → 템포를 느리게 하거나 한 단계 어려운 동작으로':more?'지난번 '+prev.sets.map(x=>x.r+'회').join(' · ')+' → 1회 더 해보기':'지난번 '+prev.sets.map(x=>x.r+'회').join(' · '),up:ok||more};
   }
   const P=prev?prev.sets:[],listOf=a=>a.map(x=>fmtW(x.w)+'×'+x.r).join(' · ');
   let hint=P.length?'지난번 '+listOf(P):'';
@@ -1339,12 +1339,15 @@ function logDefault(st,setNo,setTotal,sid,live){
   }
   /* 지난번 전 세트가 상단 횟수를 채웠으면 세트마다 한 단계 올린다. 도중에 무게를 낮춘 세트가 있으면 올리지 않는다 */
   const full=P.length>=setTotal&&P.every(x=>x.r>=hi),drop=P.some((x,i)=>i>0&&x.w<P[i-1].w-eps),why=P.some(x=>x.w>0)?deload(st,setTotal,sid):'',up=!why&&full&&!drop&&P.every(x=>x.w>0);
-  const plan=n=>{const x=setAt(P,n);return why?{w:lighter(st.n,x.w),r:lo}:up?{w:x.w+step,r:lo}:x;},p=plan(setNo);
+  /* 지난번 전 세트가 최소 횟수를 채웠고 아직 상단 전이면, 같은 무게에서 세트마다 1회 더 (상단까지) */
+  const more=!why&&!up&&!drop&&P.length>=setTotal&&P.every(x=>x.r>=lo)&&P.some(x=>x.r<hi);
+  const plan=n=>{const x=setAt(P,n);return why?{w:lighter(st.n,x.w),r:lo}:up?{w:x.w+step,r:lo}:more?{w:x.w,r:Math.max(x.r,Math.min(hi,x.r+1))}:x;},p=plan(setNo);
   if(!last){
     if(up)hint='지난번 전 세트 '+hi+'회 달성 → '+(P.some(x=>Math.abs(x.w-P[0].w)>eps)?'세트마다 ':'')+'+'+fmtW(step)+'kg 올려보기';
     else if(why)hint=(why==='rest'?'3주 넘게 쉬었어요':'두 번 연속 목표에 못 미쳤어요')+' → 약 10% 낮춰 시작 · '+hint;
     else if(full&&drop)hint+=' · 무게를 낮춘 세트가 있어 증량은 보류';
-    return{w:p.w,r:p.r,hint,up};
+    else if(more)hint+=' → 1회 더 해보기';
+    return{w:p.w,r:p.r,hint,up:up||more};
   }
   /* 둘째 세트부터: 지난번 세트별 무게의 흐름을 따르되, 오늘 바로 앞 세트의 결과를 반영한다 */
   const q=plan(last.n),was=setAt(P,last.n),flow=p.w-q.w,diff=last.w-q.w;
