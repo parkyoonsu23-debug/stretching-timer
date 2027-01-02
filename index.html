@@ -323,6 +323,7 @@ svg[hidden]{display:none}
 #timer.logset .ctl .ci,#timer.logset .ctl.play .ci{width:32px;height:32px;border:0;background:transparent;color:var(--ink)}
 #timer.logset .ctl .ci svg{width:20px;height:20px}
 #timer.logset .cl{font-size:13px}
+.gs input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px}
 .ver{margin:10px 0 0;font-size:12px;color:var(--muted)}
 .rt-last{margin-top:6px;font-size:12px;color:var(--muted)}
 .rt-last b{color:var(--rail);font-weight:700;margin-right:4px}
@@ -615,7 +616,7 @@ svg{flex:none}
       <button type="button" data-len="normal">보통</button>
       <button type="button" data-len="long">길게</button>
     </div>
-    <p class="ver">앱 버전 v68</p>
+    <p class="ver">앱 버전 v69</p>
   </div></details>
 </main>
 
@@ -1889,6 +1890,79 @@ function renderRecords(){
   row.append(out,inp);bk.append(top,row,file,el('p','rec-sub','휴대폰을 바꾸거나 앱 데이터가 지워지기 전에 저장해 두세요. 불러오면 지금 기록과 합쳐져요.'));
   if(recMsg){const m=el('p','bk-msg',recMsg);m.setAttribute('role','status');bk.appendChild(m);}
   box.appendChild(bk);
+  box.appendChild(sheetCard());
+}
+/* Google 시트 연결: 근력 기록을 사용자의 시트로 보낸다. 주소는 비밀이라 백업 파일에 넣지 않고 이 휴대폰에만 둔다 */
+const SHEET_URL=/^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+\/|macros\/)s\/[\w-]+\/exec$/;
+let sheetBusy=false,sheetAgain=false,sheetNote='';
+const sheetConf=()=>store.get('sheet',null);
+const stamp=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());};
+function sheetData(){
+  const goal={};
+  Object.keys(ALTS).forEach(n=>ALTS[n].forEach(a=>{goal[a[0]]=a[1];}));
+  ROUTINES.forEach(rt=>{if(LOGGED[rt.id])rt.steps.forEach(st=>{goal[rt.id+'·'+st.n]=st.rp;});});
+  const sets=[],done=[];
+  Object.keys(LOG).forEach(k=>{
+    const rid=k.split('·')[0],name=k.slice(rid.length+1),rt=byId[rid];if(!rt||!Array.isArray(LOG[k]))return;
+    LOG[k].forEach(e=>{
+      const add=(x,kind)=>sets.push([e.t,stamp(e.t),rt.cell,name,kind,x.n,BW[rid]?'':x.w,x.r,goal[k]||goal[name]||'']);
+      (e.warm||[]).forEach(x=>add(x,'워밍업'));(e.sets||[]).forEach(x=>add(x,'본'));
+    });
+  });
+  sets.sort((a,b)=>a[0]-b[0]);
+  Object.keys(DONE).forEach(rid=>{if(byId[rid])(DONE[rid]||[]).forEach(t=>done.push([t,stamp(t),byId[rid].cell]));});
+  done.sort((a,b)=>a[0]-b[0]);
+  return{app:'stretch-timer',ver:1,sets,done};
+}
+const hashText=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+':'+h;};
+const repaintSheet=()=>{const c=document.querySelector('#records .gs');if(c)c.replaceWith(sheetCard());};
+/* 바뀐 것이 있을 때만 보낸다. 실패하면 다음에 앱을 열거나 운동을 마칠 때 다시 시도한다 */
+async function syncSheet(force){
+  const c=sheetConf();if(!c||!SHEET_URL.test(c.url||''))return;
+  if(sheetBusy){sheetAgain=true;return;}
+  const data=sheetData();
+  if(!data.sets.length&&!data.done.length){if(force){sheetNote='보낼 근력 기록이 아직 없어요';repaintSheet();}return;}
+  const body=JSON.stringify(data),hash=hashText(body);
+  if(!force&&hash===c.hash)return;
+  sheetBusy=true;sheetNote='보내는 중…';repaintSheet();
+  let ok=false;
+  try{
+    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);
+    const res=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,signal:ctl.signal});
+    clearTimeout(timer);
+    ok=res.ok&&(await res.json()).ok===true;
+  }catch(e){}
+  const now=sheetConf();
+  if(now&&now.url===c.url){
+    if(ok){store.set('sheet',{url:c.url,hash,at:Date.now()});sheetNote='';}
+    else sheetNote=navigator.onLine===false?'인터넷이 없어 보내지 못했어요. 연결되면 다시 보내요':'보내지 못했어요. 시트 주소와 배포 설정을 확인해 주세요';
+  }
+  sheetBusy=false;repaintSheet();
+  if(sheetAgain){sheetAgain=false;syncSheet();}
+}
+function sheetCard(){
+  const c=sheetConf(),card=el('div','rec-card bk gs'),top=el('div','bk-top');
+  top.append(el('b','','Google 시트 연결'),el('span','',!c?'연결 안 됨':c.at?'마지막 전송 '+fmtDay(c.at):'아직 보낸 적 없음'));
+  card.appendChild(top);
+  const row=el('div','bk-row');
+  if(!c){
+    const inp=el('input'),go=el('button','primary','연결');go.type='button';
+    inp.type='url';inp.id='sheetUrl';inp.placeholder='https://script.google.com/…/exec';inp.setAttribute('aria-label','Google 시트 스크립트 주소');inp.autocomplete='off';
+    go.addEventListener('click',()=>{
+      const url=inp.value.trim();
+      if(!SHEET_URL.test(url)){sheetNote='script.google.com에서 만든, /exec로 끝나는 주소를 넣어 주세요';let m=card.querySelector('.bk-msg');if(!m){m=el('p','bk-msg');m.setAttribute('role','status');card.appendChild(m);}m.textContent=sheetNote;return;}
+      store.set('sheet',{url});sheetNote='';repaintSheet();syncSheet(true);
+    });
+    row.append(inp,go);
+  }else{
+    const now=el('button','primary','지금 보내기'),off=el('button','ghost','연결 끊기');now.type=off.type='button';
+    now.addEventListener('click',()=>syncSheet(true));
+    off.addEventListener('click',()=>{try{localStorage.removeItem('stretch-timer:sheet');}catch(e){}sheetNote='';repaintSheet();});
+    row.append(now,off);
+  }
+  card.append(row,el('p','rec-sub','근력 운동 기록을 내 Google 시트로 보내 Claude가 읽고 조언할 수 있게 해요. 운동을 마치면 자동으로 보내요. 주소는 이 휴대폰에만 저장돼요.'));
+  if(sheetNote){const m=el('p','bk-msg',sheetNote);m.setAttribute('role','status');card.appendChild(m);}
+  return card;
 }
 function backupText(){
   const o={app:'stretch-timer',ver:1,at:Date.now()};
@@ -2645,6 +2719,7 @@ function finish(natural){
   $('#dTime').textContent='걸린 시간 '+Math.floor(secs/60)+'분 '+(secs%60)+'초'+(t.all?' · '+t.all+'세트 '+(t.did===t.all?'모두 완료':'중 '+t.did+'세트'):'');
   $('#dNote').hidden=!t.all||ok;$('#dNote').textContent='절반을 채우지 못해 운동 횟수에는 넣지 않았어요';
   history.replaceState({s:'done'},'');show('done');say('루틴 완료. 수고하셨어요.');buzz([80,60,80,60,160]);
+  syncSheet();
 }
 /* 마침 화면: 안 한 본 세트를 운동별로 보여 준다 */
 function paintLeft(){
@@ -2681,6 +2756,7 @@ function stop(){
   }
   if(pip.on)pipStop();
   unbook();keepAlive(false);clearRun();
+  syncSheet();
   releaseLock();hush();
   $('#tConfirm').hidden=true;$('#tList').hidden=true;
   history.back();
@@ -2688,7 +2764,7 @@ function stop(){
 
 /* 이벤트 */
 $('#resumeGo').addEventListener('click',()=>{const s=savedRun();if(s)startRoutine(byId[s.rid],0,false,s);else renderHome();});
-$('#resumeDrop').addEventListener('click',()=>{settleRun();renderHome();});
+$('#resumeDrop').addEventListener('click',()=>{settleRun();renderHome();syncSheet();});
 $('#pvBack').addEventListener('click',()=>history.back());
 $('#pvStart').addEventListener('click',()=>startRoutine(current,0));
 $('#pvEdit').addEventListener('click',()=>{editing=!editing;paintPreview();});
@@ -3035,6 +3111,11 @@ if('serviceWorker' in navigator){
 $('#updateGo').addEventListener('click',()=>location.reload());
 
 paintTabs();renderHome();
+/* 운동하는 중에는 보내지 않고, 끝났거나 앱을 다시 열었을 때 보낸다 */
+const syncIdle=()=>{if(!(R&&R.active))syncSheet();};
+window.addEventListener('online',syncIdle);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncIdle();});
+syncIdle();
 })();
 </script>
 </body>

@@ -7,6 +7,7 @@ GitHub Pages로 배포되는 휴대폰용 운동·스트레칭 타이머. 사용
 - `sw.js`: 서비스 워커. 맨 위 `VERSION`이 캐시 이름이라 숫자를 올려야 휴대폰이 새 파일로 바뀐다.
 - `images.js`: 운동 그림 데이터. `STRETCH_IMAGES_VERSION`을 가진다.
 - `manifest.webmanifest`, 아이콘 png: 설치용.
+- `google-sheet-script.gs`: Google 시트에 붙여 넣는 수신 스크립트(앱이 직접 읽지 않는다).
 
 ## 버전 규칙 (수정할 때마다)
 1. `sw.js`의 `VERSION`(예: 'v64')을 한 단계 올린다.
@@ -37,6 +38,7 @@ GitHub Pages로 배포되는 휴대폰용 운동·스트레칭 타이머. 사용
 - 타이머 시각은 `performance.now()`를 직접 쓰지 말고 `clock()`을 쓴다. 휴대폰이 잠든 동안의 시간이 포함된다.
 - `R.remain`: 마침 화면의 '이어서 하기' 상태. `todo()`인 세트만 진행하고, 앞서 올린 운동 횟수는 빼 두었다가 다시 마칠 때 센다.
 - '기록' 탭: `renderRecords()`가 그래프·최근 기록을 그리고, 백업은 `backupText()`·`mergeBackup()`(기록·횟수는 합치고 설정은 백업 값).
+- Google 시트 연결('기록' 탭): `syncSheet()`가 근력 기록 전체를 사용자의 Apps Script 주소로 POST한다(`google-sheet-script.gs`). 주소는 `stretch-timer:sheet`에만 두고 백업·저장소에 넣지 않는다. 운동 중에는 보내지 않는다. 스크립트는 (운동 시각, 운동) 단위로 줄을 바꿔 써서 앱에서 잘려 나간 옛 기록은 시트에 남는다.
 - 앱 화면은 저장본을 바로 연다(cache-first). `sw.js`의 `VERSION`을 올리지 않으면 휴대폰이 새 파일을 받지 못한다. 새 버전이 준비되면 홈에 새로고침 안내가 뜬다.
 - `sw.js`의 캐시 이름은 `stretch-timer-`로 시작해야 한다. 저장 공간을 같은 주소의 다른 앱과 함께 쓰므로 이 이름으로 시작하는 캐시만 지운다.
 
