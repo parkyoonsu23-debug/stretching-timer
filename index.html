@@ -324,6 +324,16 @@ svg[hidden]{display:none}
 #timer.logset .ctl .ci svg{width:20px;height:20px}
 #timer.logset .cl{font-size:13px}
 .gs input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px}
+.days ul{list-style:none;margin:6px 0 0;padding:0}
+.days li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.day-txt{flex:1;min-width:0}
+.day-txt b{display:block;font-size:14px}
+.day-txt small{display:block;font-size:12px;color:var(--muted)}
+.days li button{flex:none;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:7px 12px;font:600 13px/1 var(--ui);cursor:pointer}
+.days li button.ask{background:var(--stretch);border-color:var(--stretch);color:#fff}
+.day-undo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 0;font-weight:600;font-size:13.5px}
+.day-undo button,.day-more{padding:7px 14px;font-size:13px}
+.day-more{width:100%;margin-top:4px}
 .ver{margin:10px 0 0;font-size:12px;color:var(--muted)}
 .rt-last{margin-top:6px;font-size:12px;color:var(--muted)}
 .rt-last b{color:var(--rail);font-weight:700;margin-right:4px}
@@ -616,7 +626,7 @@ svg{flex:none}
       <button type="button" data-len="normal">보통</button>
       <button type="button" data-len="long">길게</button>
     </div>
-    <p class="ver">앱 버전 v70</p>
+    <p class="ver">앱 버전 v71</p>
   </div></details>
 </main>
 
@@ -1867,6 +1877,7 @@ function recCard(rid,name,open){
 }
 function renderRecords(){
   const box=$('#records');box.innerHTML='';
+  const days=dayCard();if(days)box.appendChild(days);
   const rts=ROUTINES.filter(r=>LOGGED[r.id]&&recKeys(r.id).length).sort((a,b)=>lastRec(b.id)-lastRec(a.id));
   if(!rts.length)box.appendChild(el('p','rec-empty','아직 기록이 없어요. 근력 운동에서 세트를 마치면 여기에 쌓여요.'));
   else{
@@ -1912,7 +1923,9 @@ function sheetData(){
   sets.sort((a,b)=>a[0]-b[0]);
   Object.keys(DONE).forEach(rid=>{if(byId[rid])(DONE[rid]||[]).forEach(t=>done.push([t,stamp(t),byId[rid].cell]));});
   done.sort((a,b)=>a[0]-b[0]);
-  return{app:'stretch-timer',ver:1,sets,done};
+  const gone=store.get('removed',[]),haveSet=new Set(sets.map(r=>r[0])),haveDone=new Set(done.map(r=>r[0]));
+  const removed=gone.map(x=>x.t).filter(t=>!haveSet.has(t)),removedDone=gone.map(x=>x.done).filter(t=>t!=null&&!haveDone.has(t));
+  return{app:'stretch-timer',ver:1,sets,done,removed,removedDone};
 }
 const hashText=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+':'+h;};
 const repaintSheet=()=>{const c=document.querySelector('#records .gs');if(c)c.replaceWith(sheetCard());};
@@ -1921,7 +1934,7 @@ async function syncSheet(force){
   const c=sheetConf();if(!c||!SHEET_URL.test(c.url||''))return;
   if(sheetBusy){sheetAgain=true;return;}
   const data=sheetData();
-  if(!data.sets.length&&!data.done.length){if(force){sheetNote='보낼 근력 기록이 아직 없어요';repaintSheet();}return;}
+  if(!data.sets.length&&!data.done.length&&!data.removed.length){if(force){sheetNote='보낼 근력 기록이 아직 없어요';repaintSheet();}return;}
   const body=JSON.stringify(data),hash=hashText(body);
   if(!force&&hash===c.hash)return;
   sheetBusy=true;sheetNote='보내는 중…';repaintSheet();
@@ -1962,6 +1975,68 @@ function sheetCard(){
   }
   card.append(row,el('p','rec-sub','근력 운동 기록을 내 Google 시트로 보내 Claude가 읽고 조언할 수 있게 해요. 운동을 마치면 자동으로 보내요. 주소는 이 휴대폰에만 저장돼요.'));
   if(sheetNote){const m=el('p','bk-msg',sheetNote);m.setAttribute('role','status');card.appendChild(m);}
+  return card;
+}
+/* 하루치 운동 지우기 (실수로 시작해 남은 기록 등). 지운 것은 removed에 남겨 Google 시트에서도 지운다 */
+let dayAll=false,dayAsk='',dayUndo=null;
+function sessions(){
+  const m=new Map(),run=savedRun();
+  Object.keys(LOG).forEach(k=>{
+    const rid=k.split('·')[0];if(!byId[rid]||!Array.isArray(LOG[k]))return;
+    LOG[k].forEach(e=>{
+      if(run&&run.sid===e.t)return;   /* 진행 중인 운동은 끝낸 뒤에 지운다 */
+      const key=rid+'·'+e.t,s=m.get(key)||{key,rid,t:e.t,sets:0,warm:0};
+      s.sets+=(e.sets||[]).length;s.warm+=(e.warm||[]).length;m.set(key,s);
+    });
+  });
+  return [...m.values()].sort((a,b)=>b.t-a.t);
+}
+function removeDay(s){
+  const next=Math.min(s.t+864e5,...sessions().filter(x=>x.rid===s.rid&&x.t>s.t).map(x=>x.t));
+  const done=(DONE[s.rid]||[]).find(t=>t>=s.t&&t<next);
+  const old={log:[],done,rid:s.rid,t:s.t};
+  Object.keys(LOG).forEach(k=>{
+    if(k.split('·')[0]!==s.rid)return;
+    const i=LOG[k].findIndex(e=>e.t===s.t);if(i<0)return;
+    old.log.push([k,LOG[k].splice(i,1)[0]]);if(!LOG[k].length)delete LOG[k];
+  });
+  if(done!=null)DONE[s.rid].splice(DONE[s.rid].indexOf(done),1);
+  store.set('log',LOG);store.set('done',DONE);
+  store.set('removed',store.get('removed',[]).filter(x=>x.t!==s.t).concat({t:s.t,done:done==null?null:done}).slice(-200));
+  dayUndo=old;
+}
+function undoDay(){
+  const o=dayUndo;if(!o)return;dayUndo=null;
+  o.log.forEach(([k,e])=>{const a=LOG[k]||(LOG[k]=[]);a.push(e);a.sort((x,y)=>x.t-y.t);});
+  if(o.done!=null){const a=DONE[o.rid]||(DONE[o.rid]=[]);a.push(o.done);a.sort((x,y)=>x-y);}
+  store.set('log',LOG);store.set('done',DONE);
+  store.set('removed',store.get('removed',[]).filter(x=>x.t!==o.t));
+}
+function dayCard(){
+  const list=sessions();if(!list.length&&!dayUndo)return null;
+  const card=el('div','rec-card days'),top=el('div','bk-top');
+  top.append(el('b','','운동한 날'),el('span','','잘못 남은 기록은 지울 수 있어요'));card.appendChild(top);
+  const again=()=>{renderRecords();syncSheet();};
+  if(dayUndo){
+    const p=el('p','day-undo','기록을 지웠어요'),b=el('button','ghost','되돌리기');b.type='button';p.setAttribute('role','status');
+    b.addEventListener('click',()=>{undoDay();again();});p.appendChild(b);card.appendChild(p);
+  }
+  const ul=el('ul');
+  (dayAll?list:list.slice(0,3)).forEach(s=>{
+    const li=el('li'),txt=el('span','day-txt'),ask=dayAsk===s.key,b=el('button',ask?'ask':'',ask?'한 번 더 눌러 지우기':'지우기'),d=new Date(s.t);
+    b.type='button';b.setAttribute('aria-label',fmtDay(s.t)+' '+byId[s.rid].cell+(ask?' 한 번 더 눌러 지우기':' 지우기'));
+    txt.append(el('b','',fmtDay(s.t)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' · '+byId[s.rid].cell),
+      el('small','',s.sets?s.sets+'개 세트 기록':'워밍업만 기록'));
+    let armed=ask?clock():0;
+    b.addEventListener('click',()=>{
+      if(!ask){dayAsk=s.key;renderRecords();return;}
+      if(clock()-armed<600)return;   /* 연달아 두 번 눌러 바로 지워지지 않게 */
+      dayAsk='';removeDay(s);again();
+    });
+    li.append(txt,b);ul.appendChild(li);
+  });
+  card.appendChild(ul);
+  if(list.length>3){const m=el('button','ghost day-more',dayAll?'접기':'모두 보기 ('+list.length+'일)');m.type='button';m.addEventListener('click',()=>{dayAll=!dayAll;renderRecords();});card.appendChild(m);}
   return card;
 }
 function backupText(){
